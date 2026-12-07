@@ -48,11 +48,53 @@ function generateRandomHex(bytes = 16) {
   return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function hashPassword(password, salt) {
+const PBKDF2_ITERATIONS = 100000;
+
+async function hashPasswordLegacySha256(password, salt) {
   const encoder = new TextEncoder();
   const data = encoder.encode(`${salt}:${password}`);
   const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password, salt) {
+  const encoder = new TextEncoder();
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const derivedBits = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: encoder.encode(salt),
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256'
+    },
+    keyMaterial,
+    256
+  );
+  const hex = Array.from(new Uint8Array(derivedBits), b => b.toString(16).padStart(2, '0')).join('');
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${hex}`;
+}
+
+async function verifyPasswordHash(password, salt, storedHash) {
+  if (!storedHash) return false;
+  if (storedHash.startsWith('pbkdf2$')) {
+    const computed = await hashPassword(password, salt);
+    return computed === storedHash;
+  }
+  const legacy = await hashPasswordLegacySha256(password, salt);
+  return legacy === storedHash;
+}
+
+function generateStrongTempPassword() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+  const bytes = new Uint8Array(14);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
 }
 
 function loadCredentialsMap() {
@@ -77,16 +119,21 @@ function saveCredentialsMap(map) {
 }
 
 async function ensureSeedCredentials() {
+  if (isSupabaseConfigured) return {};
   const existing = loadCredentialsMap();
   if (Object.keys(existing).length > 0) return existing;
+
+  const envDevPassword = (import.meta.env?.VITE_LOCAL_DEV_PASSWORD || '').trim();
+  if (!envDevPassword) {
+    return {};
+  }
 
   const seeded = {};
   for (const user of DEFAULT_STAFF_USERS) {
     const salt = generateRandomHex(16);
-    const defaultPw = user.role === 'ceo' ? 'Kiastartup2026' : 'KIA-Staff#2026';
     seeded[user.id] = {
       salt,
-      hash: await hashPassword(defaultPw, salt),
+      hash: await hashPassword(envDevPassword, salt),
       updatedAt: new Date().toISOString()
     };
   }
@@ -251,16 +298,25 @@ export const authService = {
       const credsMap = await ensureSeedCredentials();
       const record = credsMap[matchedUser.id];
       if (!record) {
-        throw new Error('No credentials configured for this account. Contact the Founder & CEO.');
+        throw new Error('Local authentication requires VITE_LOCAL_DEV_PASSWORD or Supabase Auth configuration.');
       }
-      const attemptHash = await hashPassword(rawPassword, record.salt);
-      if (attemptHash !== record.hash) {
+      const isValid = await verifyPasswordHash(rawPassword, record.salt, record.hash);
+      if (!isValid) {
         const nextCount = tracker.count + 1;
         failedLoginTracker.set(cleanEmail, {
           count: nextCount,
           lockedUntil: nextCount >= MAX_FAILED_ATTEMPTS ? Date.now() + LOCKOUT_MS : 0
         });
         throw new Error('Invalid email or password.');
+      }
+      // Auto-upgrade legacy SHA-256 hashes to PBKDF2 on successful login
+      if (!record.hash.startsWith('pbkdf2$')) {
+        credsMap[matchedUser.id] = {
+          salt: record.salt,
+          hash: await hashPassword(rawPassword, record.salt),
+          updatedAt: new Date().toISOString()
+        };
+        saveCredentialsMap(credsMap);
       }
     }
 
@@ -298,8 +354,8 @@ export const authService = {
     const credsMap = await ensureSeedCredentials();
     const record = credsMap[currentStaffUser.id];
     if (record) {
-      const currentHash = await hashPassword(currentPassword || '', record.salt);
-      if (currentHash !== record.hash) {
+      const isValidCurrent = await verifyPasswordHash(currentPassword || '', record.salt, record.hash);
+      if (!isValidCurrent) {
         throw new Error('Current password is incorrect.');
       }
     }
@@ -403,16 +459,18 @@ export const authService = {
     STAFF_USERS.push(newMember);
     persistStaffUsers();
 
-    // Provision per-user salted password hash
-    const tempPassword = (initialPassword || '').trim() || `KIA-${generateRandomHex(4)}`;
-    const credsMap = await ensureSeedCredentials();
-    const salt = generateRandomHex(16);
-    credsMap[newMember.id] = {
-      salt,
-      hash: await hashPassword(tempPassword, salt),
-      updatedAt: new Date().toISOString()
-    };
-    saveCredentialsMap(credsMap);
+    // Provision per-user salted PBKDF2 password hash (local mode only; Supabase uses Supabase Auth)
+    const tempPassword = (initialPassword || '').trim() || generateStrongTempPassword();
+    if (!isSupabaseConfigured) {
+      const credsMap = await ensureSeedCredentials();
+      const salt = generateRandomHex(16);
+      credsMap[newMember.id] = {
+        salt,
+        hash: await hashPassword(tempPassword, salt),
+        updatedAt: new Date().toISOString()
+      };
+      saveCredentialsMap(credsMap);
+    }
 
     try {
       await auditService.logEvent({

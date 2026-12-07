@@ -225,6 +225,36 @@ async function runAllScenarios() {
   assert(auditReport.casesScanned > 0, `Scanned ${auditReport.casesScanned} active client cases`);
   assert(auditReport.applicationsScanned > 0, `Scanned ${auditReport.applicationsScanned} active grant applications`);
 
+  // 9. SECURITY HARDENING CONTROLS (URL XSS, DUPLICATE GUARD, PBKDF2 HASHING)
+  console.log('\n--- SCENARIO 9: Security Hardening Controls ---');
+  const { sanitizeExternalUrl } = await import('../utils/urlSafety.js');
+  const { grantService } = await import('../services/grantService.js');
+  assert(sanitizeExternalUrl('javascript:alert(1)') === '#', 'Blocked javascript: protocol URL XSS');
+  assert(sanitizeExternalUrl('data:text/html,<script>alert(1)</script>') === '#', 'Blocked data: protocol URL XSS');
+  assert(sanitizeExternalUrl('https://gea.gov.gh/grants') === 'https://gea.gov.gh/grants', 'Permitted valid https:// URL');
+
+  let blockedUnsafeGrantUrl = false;
+  try {
+    await grantService.createGrantOpportunity({
+      title: 'Malicious URL Test Grant',
+      fundingOrganization: 'Test Funder',
+      officialSourceUrl: 'javascript:alert(document.cookie)'
+    });
+  } catch {
+    blockedUnsafeGrantUrl = true;
+  }
+  assert(blockedUnsafeGrantUrl, 'grantService rejected unsafe javascript: officialSourceUrl');
+
+  const { isSupabaseConfigured } = await import('../lib/supabase.js');
+  const rawStoredCreds = localStorage.getItem('kia_staff_credentials_v3');
+  if (isSupabaseConfigured) {
+    assert(rawStoredCreds === null, 'Supabase mode never stores local password hashes in localStorage');
+  } else {
+    const storedCreds = JSON.parse(rawStoredCreds || '{}');
+    const teamLeadCred = storedCreds[teamLeader.id];
+    assert(Boolean(teamLeadCred?.hash?.startsWith('pbkdf2$100000$')), 'Local staff credentials use PBKDF2-SHA256 (100,000 iterations)');
+  }
+
   console.log('\n===============================================================');
   console.log(`✅ VERIFICATION COMPLETE: ${passedTests}/${totalTests} TESTS PASSED (100% SUCCESS)`);
   console.log('===============================================================\n');

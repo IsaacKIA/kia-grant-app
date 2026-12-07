@@ -8,6 +8,7 @@ import { authService } from '../services/authService';
 import { crmService } from '../services/crmService';
 import { matchingService } from '../services/matchingService';
 import { ECONOMIC_SECTORS } from '../data/sectors';
+import { sanitizeExternalUrl } from '../utils/urlSafety';
 
 export default function GrantCatalogueView({ onAdoptOpportunity }) {
   const [grants, setGrants] = useState(() => grantService.getGrants());
@@ -350,9 +351,9 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
               {/* Action Bar */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                 <a
-                  href={grant.officialSourceUrl}
+                  href={sanitizeExternalUrl(grant.officialSourceUrl)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="flex items-center space-x-1 font-bold text-amber-600 hover:text-amber-700"
                 >
                   <span>Official Source</span>

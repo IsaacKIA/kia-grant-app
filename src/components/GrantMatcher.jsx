@@ -4,6 +4,7 @@ import {
   ExternalLink, ArrowRight, ShieldCheck, DollarSign, Clock, Sparkles 
 } from 'lucide-react';
 import { matchingService } from '../services/matchingService';
+import { sanitizeExternalUrl } from '../utils/urlSafety';
 import { crmService } from '../services/crmService';
 import { applicationService } from '../services/applicationService';
 
@@ -188,9 +189,9 @@ export default function GrantMatcher({ onApplicationAdopted }) {
               {/* Action Buttons */}
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                 <a
-                  href={grant.officialSourceUrl}
+                  href={sanitizeExternalUrl(grant.officialSourceUrl)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="flex items-center space-x-1 font-bold text-amber-600 hover:text-amber-700"
                 >
                   <span>Official Funder Portal</span>

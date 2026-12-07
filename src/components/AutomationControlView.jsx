@@ -125,7 +125,7 @@ export default function AutomationControlView({ onNavigateCase }) {
                         <a
                           href={waHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition"
                         >
                           Send WhatsApp

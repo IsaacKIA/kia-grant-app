@@ -60,7 +60,14 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
       const file = e.target.files[0];
       const maxBytes = 15 * 1024 * 1024; // 15 MB
       const allowedExt = /\.(pdf|doc|docx|png|jpg|jpeg)$/i;
-      if (!allowedExt.test(file.name)) {
+      const allowedMimeTypes = new Set([
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/png',
+        'image/jpeg'
+      ]);
+      if (!allowedExt.test(file.name) || (file.type && !allowedMimeTypes.has(file.type))) {
         alert('Unsupported file type. Please upload a PDF, Word (.doc/.docx), PNG, or JPG file.');
         e.target.value = '';
         return;

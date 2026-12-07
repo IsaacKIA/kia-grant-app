@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sanitizeExternalUrl } from '../utils/urlSafety';
 import { 
   X, CheckSquare, Square, AlertTriangle, FileText, CheckCircle2, 
   DollarSign, Award, ArrowRight, Save, Clock, ShieldAlert 
@@ -147,9 +148,9 @@ export default function ClientDetailModal({ client, onClose, onSaveClient, onOpe
                 </div>
                 {formData.gdriveFolder.url && (
                   <a
-                    href={formData.gdriveFolder.url}
+                    href={sanitizeExternalUrl(formData.gdriveFolder.url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-[11px] font-bold text-amber-700 hover:text-amber-900 flex items-center space-x-1 underline"
                   >
                     <span>Open in Drive</span>

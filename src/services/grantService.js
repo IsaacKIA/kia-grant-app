@@ -1,6 +1,7 @@
 import { auditService } from './auditService';
 import { authService } from './authService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { sanitizeExternalUrl } from '../utils/urlSafety';
 
 const LOCAL_GRANTS_KEY = 'kia_grant_opportunities_v10';
 
@@ -1592,12 +1593,17 @@ export const grantService = {
     const target = grants.find(g => g.id === grantId);
     if (!target) throw new Error('Grant not found');
 
+    const safeUrl = officialSourceUrl ? sanitizeExternalUrl(officialSourceUrl, '') : '';
+    if (officialSourceUrl && !safeUrl) {
+      throw new Error('Official Source URL must be a valid http:// or https:// web address.');
+    }
+
     const updated = grants.map(g => {
       if (g.id === grantId) {
         return {
           ...g,
           status: 'verified_open',
-          officialSourceUrl: officialSourceUrl || g.officialSourceUrl,
+          officialSourceUrl: safeUrl || g.officialSourceUrl,
           verifiedBy: currentStaff.id,
           verifiedAt: new Date().toISOString(),
           internalNotes: notes ? `${g.internalNotes}\n${notes}` : g.internalNotes
@@ -1648,6 +1654,13 @@ export const grantService = {
       throw new Error(`Duplicate grant opportunity: "${duplicate.title}" (${duplicate.fundingOrganization}) already exists.`);
     }
 
+    const safeOfficialUrl = data.officialSourceUrl
+      ? sanitizeExternalUrl(data.officialSourceUrl, '')
+      : 'https://official-funder-source.org';
+    if (data.officialSourceUrl && !safeOfficialUrl) {
+      throw new Error('Official Source URL must be a valid http:// or https:// web address.');
+    }
+
     const newGrant = {
       id: `grant-${Date.now().toString().slice(-5)}`,
       opportunityCode: `GRANT-${Date.now().toString().slice(-4)}`,
@@ -1660,6 +1673,7 @@ export const grantService = {
       deadlineTimezone: 'Africa/Accra',
       eligibleRegions: ['All 16 Regions of Ghana'],
       ...data,
+      officialSourceUrl: safeOfficialUrl,
       createdAt: new Date().toISOString()
     };
 
@@ -1778,7 +1792,7 @@ export const grantService = {
       readyToImport.push({
         title,
         fundingOrganization: org,
-        officialSourceUrl: raw.officialSourceUrl || 'https://official-funder-source.org',
+        officialSourceUrl: sanitizeExternalUrl(raw.officialSourceUrl, 'https://official-funder-source.org'),
         description: raw.description || `${title} funding opportunity.`,
         targetSectors: Array.isArray(raw.targetSectors) && raw.targetSectors.length > 0
           ? raw.targetSectors

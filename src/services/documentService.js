@@ -541,11 +541,25 @@ export const documentService = {
       targetCaseId = matchedReq.caseId;
 
       if (file) {
+        const allowedMimeTypes = new Set([
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'image/png',
+          'image/jpeg'
+        ]);
+        const allowedExt = /\.(pdf|doc|docx|png|jpg|jpeg)$/i;
+        if (!allowedExt.test(fileName) || (mimeType && mimeType !== 'application/octet-stream' && !allowedMimeTypes.has(mimeType))) {
+          throw new Error('Unsupported file type. Only PDF, Word (.doc/.docx), PNG, and JPG files are allowed.');
+        }
+        if (file.size && file.size > 15 * 1024 * 1024) {
+          throw new Error('File exceeds the 15 MB upload limit.');
+        }
         const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-        storagePath = `${targetCaseId}/${requirementId}/${Date.now()}_${safeName}`;
+        storagePath = `${targetCaseId}/${tokenString}/${requirementId}/${Date.now()}_${safeName}`;
         const { error: uploadErr } = await supabase.storage
           .from('client-documents')
-          .upload(storagePath, file, { contentType: mimeType || 'application/octet-stream', upsert: true });
+          .upload(storagePath, file, { contentType: mimeType || 'application/octet-stream', upsert: false });
         if (uploadErr) {
           throw new Error(`File upload failed: ${uploadErr.message}`);
         }
