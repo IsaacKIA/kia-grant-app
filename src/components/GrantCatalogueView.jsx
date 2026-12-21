@@ -9,6 +9,7 @@ import { crmService } from '../services/crmService';
 import { matchingService } from '../services/matchingService';
 import { ECONOMIC_SECTORS } from '../data/sectors';
 import { sanitizeExternalUrl } from '../utils/urlSafety';
+import { toast } from './ToastProvider';
 
 export default function GrantCatalogueView({ onAdoptOpportunity }) {
   const [grants, setGrants] = useState(() => grantService.getGrants());
@@ -100,8 +101,9 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       setVerifiedUrl('');
       setVerificationNotes('');
       refreshGrants();
+      toast.success('Grant opportunity verified and opened.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -135,8 +137,9 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       setNewUrl('');
       setNewDesc('');
       refreshGrants();
+      toast.success('Grant opportunity draft saved.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

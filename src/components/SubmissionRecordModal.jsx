@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Send, ShieldCheck, FileCheck, AlertTriangle } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function SubmissionRecordModal({ application, onClose, onSubmitted }) {
   const [referenceNumber, setReferenceNumber] = useState('');
@@ -15,7 +16,7 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!referenceNumber.trim()) {
-      alert('Official funder submission reference ID is strictly mandatory.');
+      toast.warning('Official funder submission reference ID is strictly mandatory.');
       return;
     }
 
@@ -27,11 +28,12 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
         notes: `Submitted by ${currentUser.fullName} on ${new Date().toLocaleDateString('en-GB')}`
       });
       setIsSubmitting(false);
+      toast.success('Official submission reference sealed.');
       onSubmitted();
       onClose();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

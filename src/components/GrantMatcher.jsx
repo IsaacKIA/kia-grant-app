@@ -7,6 +7,7 @@ import { matchingService } from '../services/matchingService';
 import { sanitizeExternalUrl } from '../utils/urlSafety';
 import { crmService } from '../services/crmService';
 import { applicationService } from '../services/applicationService';
+import { toast } from './ToastProvider';
 
 export default function GrantMatcher({ onApplicationAdopted }) {
   const [cases] = useState(() => crmService.getCases());
@@ -33,10 +34,10 @@ export default function GrantMatcher({ onApplicationAdopted }) {
         opportunityId: match.grant.id,
         targetFundingAmount: match.grant.minFundingAmount
       });
-      alert(`Success! Created application ${newApp.applicationNumber} targeting ${match.grant.title}.`);
+      toast.success(`Created application ${newApp.applicationNumber} targeting ${match.grant.title}.`);
       if (onApplicationAdopted) onApplicationAdopted(newApp);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

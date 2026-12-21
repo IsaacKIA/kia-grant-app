@@ -6,6 +6,7 @@ import {
 import { financeService, DEFAULT_ENGAGEMENT_FEE, DEFAULT_SUCCESS_FEE_PERCENTAGE } from '../services/financeService';
 import { authService } from '../services/authService';
 import { crmService } from '../services/crmService';
+import { toast } from './ToastProvider';
 
 export default function FinanceDeskView() {
   const [invoices, setInvoices] = useState(() => financeService.getInvoices());
@@ -72,8 +73,9 @@ export default function FinanceDeskView() {
 
       setIsCreatingInvoice(false);
       refreshFinanceData();
+      toast.success('Invoice issued successfully.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -81,7 +83,7 @@ export default function FinanceDeskView() {
     e.preventDefault();
     const inv = invoices.find(i => i.id === payInvoiceId);
     if (!inv) {
-      alert('Please select an invoice to apply payment to.');
+      toast.warning('Please select an invoice to apply payment to.');
       return;
     }
 
@@ -101,8 +103,9 @@ export default function FinanceDeskView() {
       setPayAmount('');
       setPayTxnRef('');
       refreshFinanceData();
+      toast.success('Payment logged for Finance verification.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -118,8 +121,9 @@ export default function FinanceDeskView() {
       setVerifyingPayment(null);
       setVerificationNotes('');
       refreshFinanceData();
+      toast.success('Payment reconciled and verified.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -371,7 +375,7 @@ export default function FinanceDeskView() {
                       <button
                         onClick={() => {
                           if (!canVerify) {
-                            alert('Restricted: Switch active user role to Finance Officer Emmanuel Darko or CEO Isaac Agya Koomson to perform payment reconciliation.');
+                            toast.warning('Restricted: Only Finance Officer or Founder & CEO can perform payment reconciliation.');
                             return;
                           }
                           setVerifyingPayment(p);

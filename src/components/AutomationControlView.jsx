@@ -4,6 +4,7 @@ import {
   Play, RefreshCw, Calendar, ArrowRight, ShieldCheck, FileText, Send 
 } from 'lucide-react';
 import { automationService, AUTOMATION_POLICIES } from '../services/automationService';
+import { toast } from './ToastProvider';
 
 export default function AutomationControlView({ onNavigateCase }) {
   const [logs, setLogs] = useState(() => automationService.getLogs());
@@ -19,8 +20,9 @@ export default function AutomationControlView({ onNavigateCase }) {
       const result = await automationService.runOperationalAudit();
       setLastAuditResult(result);
       setLogs(automationService.getLogs());
+      toast.success(`Operational audit complete: scanned ${result.casesScanned} cases.`);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     } finally {
       setIsRunning(false);
     }
@@ -32,8 +34,9 @@ export default function AutomationControlView({ onNavigateCase }) {
       const summary = await automationService.dispatchClientReminders();
       setLastReminderSummary(summary);
       setLogs(automationService.getLogs());
+      toast.success(`Queued reminders for ${summary.totalQueued} client(s).`);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     } finally {
       setIsSendingReminders(false);
     }

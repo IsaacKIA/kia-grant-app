@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { legacyRecoveryService } from '../services/legacyRecoveryService';
 import { STAFF_USERS } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function LegacyRecoveryView({ onReconciledCase }) {
   const [stagedClients, setStagedClients] = useState(() => legacyRecoveryService.getStagedLegacyClients());
@@ -52,9 +53,9 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
 
       setStagedClients(legacyRecoveryService.getStagedLegacyClients());
       setSelectedClient(null);
-      alert(`Client ${selectedClient.businessName} reconciled and marked ready for live activation!`);
+      toast.success(`Client ${selectedClient.businessName} reconciled and marked ready for activation.`);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

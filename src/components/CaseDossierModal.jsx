@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, Building2, User, Clock, CheckCircle2, DollarSign, Calendar, 
   FileText, ShieldAlert, ArrowRight, Plus, AlertTriangle, ShieldCheck,
@@ -10,6 +10,7 @@ import { auditService } from '../services/auditService';
 import { authService, STAFF_USERS } from '../services/authService';
 import { documentService } from '../services/documentService';
 import DocumentReviewModal from './DocumentReviewModal';
+import { toast } from './ToastProvider';
 
 export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }) {
   const [currentCase, setCurrentCase] = useState(initialCase);
@@ -48,6 +49,14 @@ export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }
   const assignedOfficer = STAFF_USERS.find(s => s.id === currentCase.currentOfficerId);
   const statusCfg = CASE_STATUS_CONFIG[currentCase.status] || CASE_STATUS_CONFIG.intake;
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !reviewingDoc) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, reviewingDoc]);
+
   const handleSaveStatus = async (e) => {
     e.preventDefault();
     setIsSaving(true);
@@ -59,16 +68,17 @@ export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }
       });
       setCurrentCase(updated);
       onCaseUpdated(updated);
+      toast.success('Case status and next milestone saved.');
       setIsSaving(false);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
       setIsSaving(false);
     }
   };
 
   const handleVerifyFee = async () => {
     if (!verifyTxRef.trim()) {
-      alert('Please enter or confirm the transaction reference ID.');
+      toast.warning('Please enter or confirm the transaction reference ID.');
       return;
     }
     try {
@@ -78,9 +88,9 @@ export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }
       });
       setCurrentCase(updated);
       onCaseUpdated(updated);
-      alert('Engagement fee verified successfully!');
+      toast.success('Engagement fee verified successfully.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -100,8 +110,9 @@ export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }
       setCaseTasks(prev => [created, ...prev]);
       setIsAddingTask(false);
       setNewTaskTitle('');
+      toast.success(`Task "${created.title}" assigned.`);
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -135,30 +146,35 @@ export default function CaseDossierModal({ initialCase, onClose, onCaseUpdated }
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="bg-slate-900 text-white p-6 flex items-start justify-between border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-[1px]" onClick={onClose}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="animate-slideInRight bg-white w-full max-w-3xl h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden"
+      >
+        {/* Slide-Over Header */}
+        <div className="bg-white text-slate-900 px-6 py-4 flex items-start justify-between border-b border-slate-200 shrink-0">
           <div>
-            <div className="flex items-center space-x-3 mb-1">
-              <span className="font-mono text-xs font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+            <div className="flex items-center space-x-2.5 mb-1">
+              <span className="font-mono text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">
                 {currentCase.caseNumber}
               </span>
-              <h2 className="text-xl font-bold tracking-tight text-white">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
                 {currentCase.tradingName}
               </h2>
-              <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${statusCfg.color}`}>
+              <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium border ${statusCfg.color}`}>
                 {statusCfg.label}
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              Founder: <strong className="text-slate-200">{currentCase.primaryContact.fullName}</strong> ({currentCase.primaryContact.phone}) • Sector: <span className="text-amber-400 font-semibold">{currentCase.sector}</span> • Officer: <span className="text-slate-200 font-medium">{assignedOfficer?.fullName || 'Unassigned'}</span>
+            <p className="text-xs text-slate-500">
+              Founder: <strong className="text-slate-800">{currentCase.primaryContact.fullName}</strong> ({currentCase.primaryContact.phone}) &middot; Sector: <span className="text-amber-700 font-medium">{currentCase.sector}</span> &middot; Officer: <span className="text-slate-700 font-medium">{assignedOfficer?.fullName || 'Unassigned'}</span>
             </p>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition"
+            aria-label="Close case drawer"
           >
             <X className="w-5 h-5" />
           </button>

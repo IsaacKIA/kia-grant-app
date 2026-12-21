@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ArrowRight, ShieldCheck, FileText, Target, CheckCircle2, DollarSign, Link2, Lock
+  ArrowRight, ShieldCheck, FileCheck2, Target, Wallet, Link2, Lock
 } from 'lucide-react';
 
 export default function LandingPage({ onGoToLogin, onOpenClientToken }) {
@@ -10,7 +10,6 @@ export default function LandingPage({ onGoToLogin, onOpenClientToken }) {
     e.preventDefault();
     const cleaned = tokenInput.trim();
     if (!cleaned) return;
-    // Support pasting either a full URL (?token=...) or just the token string
     if (cleaned.includes('token=')) {
       const match = cleaned.split('token=')[1]?.split('&')[0];
       if (match) {
@@ -22,137 +21,151 @@ export default function LandingPage({ onGoToLogin, onOpenClientToken }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
-      {/* Top Bar */}
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-sm">
+    <div className="min-h-screen bg-[#f7f8fa] text-slate-900 flex flex-col">
+      {/* Editorial Top Bar */}
+      <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center text-amber-400 font-bold text-xs tracking-tight">
               KIA
             </div>
             <div>
-              <span className="font-extrabold tracking-tight text-base text-white block leading-tight">
-                KIA-START UP CONSULT
+              <span className="font-semibold tracking-tight text-sm text-slate-900 block leading-tight">
+                KIA-Start Up Consult
               </span>
-              <span className="text-[11px] text-slate-400">Accra, Ghana • Grant Advisory Practice</span>
+              <span className="text-[11px] text-slate-500">Accra, Ghana &middot; Grant Advisory Practice</span>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onGoToLogin}
-            className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-md transition"
+            className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-xs shadow-xs transition"
           >
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3.5 h-3.5 text-amber-400" />
             <span>Staff Sign In</span>
           </button>
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Main Split Hero */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Advisory Practice Positioning */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span>KIA Grant Management System 2.0</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-medium shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span>Grant Operations &amp; Client Readiness Workspace</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-              Simple, organized grant management for our entire team.
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.12]">
+              Disciplined grant advisory, from readiness to award.
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              Track every client from onboarding to grant award. Collect documents safely, check grant eligibility, review proposals before submission, and confirm fee payments—all in one place.
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Built for KIA-Start Up Consult teams and clients across Ghana and Africa. Verify supporting documents, match enterprises to open donor calls, enforce QA review gates, and reconcile fees in one auditable workspace.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
+                type="button"
                 onClick={onGoToLogin}
-                className="inline-flex items-center space-x-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm shadow-lg shadow-amber-500/20 transition"
+                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium px-5 py-3 rounded-lg text-sm shadow-xs transition"
               >
-                <span>Go to Staff Sign In</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Open Staff Workspace</span>
+                <ArrowRight className="w-4 h-4 text-amber-400" />
               </button>
             </div>
 
-            {/* 3 Clear Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-800/80">
-              <div className="space-y-1">
-                <div className="flex items-center space-x-1.5 text-amber-400 font-bold text-xs">
-                  <FileText className="w-4 h-4" />
-                  <span>1. Clear Ownership</span>
+            {/* 3 Understated Practice Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-7 border-t border-slate-200/90">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
+                  <FileCheck2 className="w-4 h-4 text-amber-600" />
+                  <span>Verified Dossiers</span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Every client file has a named officer, next step, and due date.
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Dynamic ORC, TIN, and banking checklists per applicant category with named officer ownership.
                 </p>
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center space-x-1.5 text-amber-400 font-bold text-xs">
-                  <Target className="w-4 h-4" />
-                  <span>2. Quality Checks</span>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
+                  <Target className="w-4 h-4 text-amber-600" />
+                  <span>Ghana &amp; Africa Matching</span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Documents and grant applications are reviewed before submission.
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Vetted local and international funding calls matched rule-by-rule against client readiness.
                 </p>
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center space-x-1.5 text-amber-400 font-bold text-xs">
-                  <DollarSign className="w-4 h-4" />
-                  <span>3. Verified Fees</span>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
+                  <Wallet className="w-4 h-4 text-amber-600" />
+                  <span>Audited Controls</span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  All Mobile Money and bank payments are confirmed by Finance.
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Finance separation of duties on MoMo and bank receipts, plus internal QA gates before submission.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Card: Client Upload Link Access */}
+          {/* Right Column: Client Secure Document Portal */}
           <div className="lg:col-span-5">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
-              <div className="flex items-center space-x-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>For Clients</span>
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-md">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Client Document Portal</span>
+                </span>
+                <span className="text-[11px] text-slate-400">Password-less</span>
               </div>
-              <h2 className="text-xl font-black text-white">
-                Upload Your Supporting Documents
-              </h2>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Clients do not need a staff account or password. If your KIA Grant Officer sent you a secure upload link or code, paste it below to upload your files.
-              </p>
 
-              <form onSubmit={handleOpenToken} className="space-y-3">
+              <div className="space-y-1.5">
+                <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
+                  Submit Supporting Documents
+                </h2>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Clients do not need a staff account. Paste the secure upload link or code sent by your KIA Grant Officer below to upload files and check your application progress.
+                </p>
+              </div>
+
+              <form onSubmit={handleOpenToken} className="space-y-3.5">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">
-                    Paste Upload Link or Code
+                  <label htmlFor="client-upload-token" className="text-xs font-medium text-slate-700 block mb-1.5">
+                    Upload Link or Access Code
                   </label>
                   <div className="relative">
-                    <Link2 className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Link2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="client-upload-token"
+                      name="clientToken"
                       type="text"
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
-                      placeholder="e.g. tok_live_..."
-                      className="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      placeholder="Paste link or token (e.g. tok_live_...)"
+                      className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 transition"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold rounded-xl text-xs transition"
+                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-xs transition"
                 >
-                  Open Client Upload Page
+                  Open Secure Client Portal
                 </button>
               </form>
+
+              <p className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 leading-relaxed">
+                All uploads are encrypted in private storage and reviewed exclusively by your assigned KIA-Start Up Consult officer.
+              </p>
             </div>
           </div>
         </div>
       </main>
 
-      <footer className="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
-        © 2026 KIA-START UP CONSULT LTD • Accra, Ghana • Internal Operations & Client Portal
+      <footer className="border-t border-slate-200/80 bg-white/70 py-4 text-center text-[11px] text-slate-400">
+        &copy; 2026 KIA-Start Up Consult Ltd &middot; Accra, Ghana &middot; Confidential Operations &amp; Client Portal
       </footer>
     </div>
   );
 }
-

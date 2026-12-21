@@ -1,169 +1,269 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, AlertTriangle, FileText, Download, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, CheckCircle2, FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { authService } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function DocumentReviewModal({ requirement, onClose, onReviewed }) {
   const [rejectionReason, setRejectionReason] = useState('');
   const [isRejecting, setIsRejecting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
 
-  if (!requirement || !requirement.uploadedFile) return null;
+  const file = requirement?.uploadedFile || null;
 
-  const file = requirement.uploadedFile;
+  useEffect(() => {
+    let cancelled = false;
+    if (!file?.storagePath) {
+      setPreviewUrl(null);
+      return;
+    }
+    setLoadingPreview(true);
+    documentService
+      .getSignedDownloadUrl(file.storagePath)
+      .then(url => {
+        if (!cancelled) setPreviewUrl(url || null);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewUrl(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingPreview(false);
+      });
+    return () => { cancelled = true; };
+  }, [file?.storagePath]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  if (!requirement || !file) return null;
+
   const currentUser = authService.getCurrentUser();
+  const isImage = /\.(png|jpe?g)$/i.test(file.fileName || '') || (file.mimeType || '').startsWith('image/');
+  const isPdf = /\.pdf$/i.test(file.fileName || '') || file.mimeType === 'application/pdf';
 
   const handleVerify = async () => {
     setIsSubmitting(true);
     try {
       await documentService.verifyDocument(requirement.id, `Verified by ${currentUser.fullName}`);
       setIsSubmitting(false);
+      toast.success(`"${requirement.documentName}" marked as verified.`);
       onReviewed();
       onClose();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
   const handleReject = async (e) => {
     e.preventDefault();
     if (!rejectionReason.trim()) {
-      alert('Please state a specific correction reason for the client.');
+      toast.warning('Please state a specific correction reason for the client.');
       return;
     }
     setIsSubmitting(true);
     try {
       await documentService.rejectDocument(requirement.id, rejectionReason);
       setIsSubmitting(false);
+      toast.info(`Correction requested for "${requirement.documentName}".`);
       onReviewed();
       onClose();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.message);
+      toast.error(err.message);
+    }
+  };
+
+  const handleOpenExternal = async () => {
+    try {
+      if (previewUrl) {
+        window.open(previewUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (file.storagePath) {
+        const signedUrl = await documentService.getSignedDownloadUrl(file.storagePath);
+        if (signedUrl) {
+          window.open(signedUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      toast.warning('This file was recorded in local offline mode and does not have a cloud file attached.');
+    } catch (err) {
+      toast.error(`Could not open file: ${err.message}`);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div
+      className="fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="animate-fadeIn bg-white rounded-2xl max-w-5xl w-full h-[85vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+      >
         {/* Header */}
-        <div className="bg-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-800">
-          <div>
-            <h3 className="font-bold text-sm">Staff Document Verification Desk</h3>
-            <p className="text-xs text-slate-400 mt-0.5">{requirement.clientName} • {requirement.documentName}</p>
+        <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-semibold text-sm text-slate-900 truncate">Document Verification Desk</h3>
+            <p className="text-xs text-slate-500 mt-0.5 truncate">
+              {requirement.clientName} &middot; {requirement.documentName}
+            </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition">
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleOpenExternal}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Open Original</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              aria-label="Close document reviewer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="p-6 space-y-4 text-xs">
-          {/* File Card */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-start justify-between">
-            <div className="flex items-start space-x-3">
-              <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-600 border border-amber-500/20">
-                <FileText className="w-6 h-6" />
+        {/* Split-Screen Body: Preview (Left) + Review Controls (Right) */}
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+          {/* Left: Document Preview Canvas */}
+          <div className="lg:col-span-7 bg-slate-100/80 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col items-center justify-center p-4 overflow-auto">
+            {loadingPreview ? (
+              <div className="text-center space-y-2 text-slate-500 text-xs">
+                <Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" />
+                <p>Loading secure preview...</p>
               </div>
-              <div>
-                <strong className="text-slate-900 text-sm block">{file.fileName}</strong>
-                <span className="text-slate-500 text-[11px]">
-                  Size: {file.fileSize} • Uploaded: {new Date(file.uploadedAt).toLocaleString('en-GB')}
-                </span>
+            ) : previewUrl && isImage ? (
+              <img
+                src={previewUrl}
+                alt={file.fileName}
+                className="max-h-full max-w-full object-contain rounded-lg shadow-sm border border-slate-200 bg-white"
+              />
+            ) : previewUrl && isPdf ? (
+              <iframe
+                src={previewUrl}
+                title={file.fileName}
+                className="w-full h-full min-h-[340px] rounded-lg border border-slate-200 bg-white"
+              />
+            ) : (
+              <div className="text-center max-w-xs space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-2xs">
+                <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-900 break-all">{file.fileName}</p>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    {file.storagePath
+                      ? 'Inline preview is unavailable for this file format. Open the original file to inspect.'
+                      : 'Recorded in local offline mode without an attached cloud file.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenExternal}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download / Open File</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Right: Metadata, Checklist & Decision Controls */}
+          <div className="lg:col-span-5 p-6 overflow-y-auto flex flex-col justify-between space-y-5 text-xs">
+            <div className="space-y-4">
+              {/* File Metadata */}
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
+                <p className="font-semibold text-slate-900 break-all">{file.fileName}</p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {file.fileSize} &middot; Uploaded {new Date(file.uploadedAt).toLocaleString('en-GB')}
+                </p>
                 {file.clientNote && (
-                  <p className="mt-2 text-slate-700 bg-white p-2 rounded border border-slate-200 italic">
-                    "{file.clientNote}"
+                  <p className="mt-2 text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 italic text-[11px]">
+                    &ldquo;{file.clientNote}&rdquo;
                   </p>
                 )}
               </div>
+
+              {/* Verification Checklist */}
+              <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 space-y-2 text-[11px] text-slate-600">
+                <p className="font-semibold text-slate-900 text-xs">Verification Checklist</p>
+                <p>1. Confirm legal name matches the client&apos;s ORC registration.</p>
+                <p>2. Verify official stamp, renewal validity, or bank transaction dates.</p>
+                <p>3. Reject if pages are cropped, blurry, or missing signatures.</p>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  if (file.storagePath) {
-                    const signedUrl = await documentService.getSignedDownloadUrl(file.storagePath);
-                    if (signedUrl) {
-                      window.open(signedUrl, '_blank', 'noopener,noreferrer');
-                      return;
-                    }
-                  }
-                  alert('This file was recorded in local offline mode and does not have a cloud file attached.');
-                } catch (err) {
-                  alert(`Could not open file: ${err.message}`);
-                }
-              }}
-              className="p-2 text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg shadow-xs hover:bg-slate-50 transition"
-              title="Download / Open File"
-            >
-              <Download className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Audit Verification Guidelines */}
-          <div className="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 text-blue-900 text-[11px] space-y-1">
-            <strong className="font-bold block">Verification Checklist:</strong>
-            <p>1. Check company name exactly matches registration documents.</p>
-            <p>2. Verify official stamp, ORC renewal date, or bank transaction consistency.</p>
-            <p>3. Do NOT mark verified if pages are missing or illegible.</p>
-          </div>
-
-          {/* Rejection Form if triggered */}
-          {isRejecting ? (
-            <form onSubmit={handleReject} className="space-y-3 pt-2 border-t border-slate-100">
-              <label className="font-bold text-rose-800 uppercase block">
-                Specific Correction Required *
-              </label>
-              <textarea
-                rows="3"
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="e.g. Page 2 of ORC Form 3 is missing signature; please scan full Form 3 showing 2026 renewal stamp..."
-                className="w-full border border-rose-300 rounded-lg p-2.5 text-xs bg-rose-50/30"
-                required
-              />
-              <div className="flex justify-end space-x-2">
+            {/* Decision Form */}
+            {isRejecting ? (
+              <form onSubmit={handleReject} className="space-y-3 pt-4 border-t border-slate-200">
+                <label htmlFor="doc-reject-reason" className="font-semibold text-rose-800 block text-xs">
+                  Correction Required *
+                </label>
+                <textarea
+                  id="doc-reject-reason"
+                  rows="3"
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder="e.g. Page 2 of ORC Form 3 is missing signature; please upload the complete signed copy..."
+                  className="w-full border border-rose-300 rounded-lg p-2.5 text-xs bg-rose-50/30 focus:outline-none focus:ring-2 focus:ring-rose-200"
+                  required
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsRejecting(false)}
+                    className="px-3 py-2 border border-slate-200 rounded-lg font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="px-4 py-2 bg-rose-600 text-white font-medium rounded-lg hover:bg-rose-700 disabled:opacity-60"
+                  >
+                    {isSubmitting ? 'Sending...' : 'Request Correction'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-4 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setIsRejecting(false)}
-                  className="px-3 py-1.5 border border-slate-300 rounded font-semibold text-slate-600"
+                  onClick={() => setIsRejecting(true)}
+                  className="px-3.5 py-2 border border-rose-200 text-rose-700 hover:bg-rose-50 font-medium rounded-lg transition"
                 >
-                  Back
+                  Request Correction
                 </button>
+
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={handleVerify}
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-rose-600 text-white font-bold rounded-lg hover:bg-rose-700"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition inline-flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Rejecting...' : 'Confirm Rejection & Issue Correction'}
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Verifying...' : 'Verify Compliant'}</span>
                 </button>
               </div>
-            </form>
-          ) : (
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setIsRejecting(true)}
-                className="px-4 py-2 border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold rounded-lg transition"
-              >
-                Reject / Correction Required
-              </button>
-
-              <button
-                type="button"
-                onClick={handleVerify}
-                disabled={isSubmitting}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition flex items-center space-x-1.5 shadow-sm"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{isSubmitting ? 'Verifying...' : 'Verify Document as Compliant'}</span>
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

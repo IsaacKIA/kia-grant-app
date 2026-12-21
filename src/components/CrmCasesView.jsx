@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { crmService, CASE_STATUS_CONFIG } from '../services/crmService';
 import { STAFF_USERS } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
   const [cases, setCases] = useState(() => crmService.getCases());
@@ -47,8 +48,9 @@ export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
       setNewOfficerId('');
       setReassignReason('');
       refreshCases();
+      toast.success('Case reassigned successfully.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

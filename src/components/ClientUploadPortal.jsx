@@ -4,6 +4,7 @@ import {
   Clock, Lock, Check, AlertCircle, ArrowLeft, Target 
 } from 'lucide-react';
 import { documentService } from '../services/documentService';
+import { toast } from './ToastProvider';
 
 const STAGE_LABELS = {
   opportunity_selected: 'Opportunity Selected',
@@ -68,12 +69,12 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
         'image/jpeg'
       ]);
       if (!allowedExt.test(file.name) || (file.type && !allowedMimeTypes.has(file.type))) {
-        alert('Unsupported file type. Please upload a PDF, Word (.doc/.docx), PNG, or JPG file.');
+        toast.warning('Unsupported file type. Please upload a PDF, Word (.doc/.docx), PNG, or JPG file.');
         e.target.value = '';
         return;
       }
       if (file.size > maxBytes) {
-        alert('File is too large. Maximum allowed size is 15 MB.');
+        toast.warning('File is too large. Maximum allowed size is 15 MB.');
         e.target.value = '';
         return;
       }
@@ -102,10 +103,11 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
       setClientNote('');
       setIsSubmitting(false);
       setUploadSuccess(true);
+      toast.success('Document uploaded securely for officer verification.');
       setTimeout(() => setUploadSuccess(false), 4000);
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

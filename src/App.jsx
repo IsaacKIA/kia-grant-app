@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import RoleSwitcherBar from './components/RoleSwitcherBar';
+import AppShell from './components/AppShell';
+import ToastContainer from './components/ToastProvider';
 import CeoDashboardView from './components/CeoDashboardView';
 import CrmCasesView from './components/CrmCasesView';
 import TasksView from './components/TasksView';
@@ -230,28 +230,20 @@ export default function App() {
         />
       ) : (
         <>
-          {/* Authenticated Staff Session Bar */}
-          <RoleSwitcherBar
-            currentUser={currentUser}
-            onOpenTeamManagement={() => setIsTeamModalOpen(true)}
-            onOpenChangePassword={() => setIsChangePasswordOpen(true)}
-            onSignOut={handleSignOut}
-          />
-
-          {/* Main Navbar */}
-          <Navbar
+          <AppShell
             activeTab={activeTab}
             setActiveTab={setActiveTab}
+            currentUser={currentUser}
             clientCount={cases.length}
             verifiedFees={ceoMetrics.verifiedFeesAmount}
             overdueTasksCount={ceoMetrics.overdueTasksCount}
             underReviewDocsCount={underReviewDocsCount}
             onOpenNewClient={() => setIsNewClientOpen(true)}
             onOpenSearch={() => setIsSearchOpen(true)}
-          />
-
-          {/* Main Workspace View Container */}
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            onOpenTeamManagement={() => setIsTeamModalOpen(true)}
+            onOpenChangePassword={() => setIsChangePasswordOpen(true)}
+            onSignOut={handleSignOut}
+          >
             {/* TAB 1: CEO Dashboard */}
             {activeTab === 'ceo_dashboard' && (
               <CeoDashboardView
@@ -342,14 +334,9 @@ export default function App() {
                 onReconciledCase={refreshAllState}
               />
             )}
-      </main>
+          </AppShell>
 
-      {/* Footer */}
-      <footer className="no-print bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        <p>© 2026 KIA-START UP CONSULT • Accra, Ghana • Grant Advisory & Readiness Practice • Confidential & Proprietary</p>
-      </footer>
-
-      {/* Modals */}
+          {/* Modals */}
       {selectedCaseForDossier && (
         <CaseDossierModal
           initialCase={selectedCaseForDossier}
@@ -406,6 +393,8 @@ export default function App() {
           }
         }}
       />
+      {/* Global Toast Notification Stack */}
+      <ToastContainer />
     </div>
   );
 }

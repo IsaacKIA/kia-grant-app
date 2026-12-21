@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { taskService } from '../services/taskService';
 import { authService, STAFF_USERS } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function TasksView() {
   const [tasks, setTasks] = useState(() => taskService.getTasks());
@@ -73,8 +74,9 @@ export default function TasksView() {
       setCompletingTask(null);
       setCompletionEvidence('');
       refreshTasks();
+      toast.success('Task completed with audit evidence.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -87,8 +89,9 @@ export default function TasksView() {
       setNewOfficerId('');
       setReassignReason('');
       refreshTasks();
+      toast.success('Task reassigned.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -109,8 +112,9 @@ export default function TasksView() {
       setNewTaskDesc('');
       setNewTaskClient('');
       refreshTasks();
+      toast.success('New task created and assigned.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

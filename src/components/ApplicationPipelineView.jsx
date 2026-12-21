@@ -8,6 +8,7 @@ import { applicationService, APPLICATION_STAGES } from '../services/applicationS
 import { STAFF_USERS } from '../services/authService';
 import QaReviewModal from './QaReviewModal';
 import SubmissionRecordModal from './SubmissionRecordModal';
+import { toast } from './ToastProvider';
 
 export default function ApplicationPipelineView({ onOpenMatcher }) {
   const [applications, setApplications] = useState(() => applicationService.getApplications());
@@ -33,8 +34,9 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
     try {
       await applicationService.updateApplicationStage(appId, nextStage);
       refreshApplications();
+      toast.success('Application stage updated.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
@@ -72,8 +74,9 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
       setAwardedAmount('');
       setAwardNotes('');
       refreshApplications();
+      toast.success(outcomeStatus === 'awarded' ? 'Grant award recorded and 5% success fee invoice issued!' : 'Application outcome recorded.');
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 

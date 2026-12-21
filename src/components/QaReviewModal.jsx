@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, ShieldCheck, CheckCircle2, AlertTriangle, FileText, ArrowRight } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
+import { toast } from './ToastProvider';
 
 export default function QaReviewModal({ application, onClose, onReviewed }) {
   const [decision, setDecision] = useState('approved'); // 'approved' or 'revisions_required'
@@ -16,7 +17,7 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (decision === 'revisions_required' && !feedbackNotes.trim()) {
-      alert('Please specify the exact revisions required before returning to the officer.');
+      toast.warning('Please specify the exact revisions required before returning to the officer.');
       return;
     }
 
@@ -27,11 +28,12 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
         feedbackNotes: feedbackNotes.trim() || 'Internal Review QA Gate approved without revisions.'
       });
       setIsSubmitting(false);
+      toast.success(decision === 'approved' ? 'QA gate approved for submission.' : 'Returned to officer for revisions.');
       onReviewed();
       onClose();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.message);
+      toast.error(err.message);
     }
   };
 
