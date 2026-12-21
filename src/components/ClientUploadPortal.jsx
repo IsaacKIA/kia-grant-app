@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { toast } from './ToastProvider';
+import KiaLogo from './ui/KiaLogo';
+import { RadialGauge } from './ui/DataVisuals';
 
 const STAGE_LABELS = {
   opportunity_selected: 'Opportunity Selected',
@@ -163,15 +165,11 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
       <header className="bg-white border-b border-slate-200/90 sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-xs">
-              KIA
-            </div>
-            <div>
-              <span className="font-semibold text-sm tracking-tight text-slate-900 block leading-tight">
-                KIA-Start Up Consult
-              </span>
-              <span className="text-[11px] text-slate-500">Client Readiness &amp; Document Portal</span>
-            </div>
+            <KiaLogo size="sm" />
+            <span className="hidden sm:inline-block h-5 w-px bg-slate-200" />
+            <span className="hidden sm:inline-block text-[11px] text-slate-500">
+              Client Readiness &amp; Document Portal
+            </span>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -224,25 +222,28 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
 
         {/* Client Readiness Score Card (Portal 2.0) */}
         {readinessAssessment && (
-          <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between gap-3">
+          <div className="kia-card rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Grant Readiness Score</h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 mt-0.5">
                   Assessed on {new Date(readinessAssessment.assessedAt).toLocaleDateString('en-GB')}
                 </p>
-              </div>
-              <div className="text-right">
-                <span className="tabular-nums text-2xl font-semibold text-slate-900">
-                  {readinessAssessment.totalScore}
-                  <span className="text-xs text-slate-400 font-normal"> / 100</span>
-                </span>
                 {readinessAssessment.tier?.label && (
-                  <span className="block text-[11px] font-medium text-emerald-700">
+                  <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-medium">
                     {readinessAssessment.tier.label}
                   </span>
                 )}
               </div>
+              <RadialGauge
+                value={readinessAssessment.totalScore}
+                max={100}
+                size={76}
+                strokeWidth={7}
+                color={readinessAssessment.totalScore >= 70 ? '#059669' : '#E5A00D'}
+                label={`${readinessAssessment.totalScore}`}
+                sublabel="/ 100"
+              />
             </div>
             {Array.isArray(readinessAssessment.gaps) && readinessAssessment.gaps.length > 0 && (
               <div className="pt-3 border-t border-slate-100 space-y-1.5">

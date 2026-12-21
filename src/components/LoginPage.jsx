@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { authService } from '../services/authService';
 import { isSupabaseConfigured } from '../lib/supabase';
+import KiaLogo from './ui/KiaLogo';
 
 export default function LoginPage({ onLoginSuccess, onBackToWelcome }) {
   const [email, setEmail] = useState('');
@@ -56,9 +57,9 @@ export default function LoginPage({ onLoginSuccess, onBackToWelcome }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] flex flex-col">
+    <div className="min-h-screen bg-[#f7f8fa] bg-architectural-grid flex flex-col">
       {/* Top Bar */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 h-16 flex items-center">
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 h-16 flex items-center">
         <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
           <button
             type="button"
@@ -68,12 +69,7 @@ export default function LoginPage({ onLoginSuccess, onBackToWelcome }) {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </button>
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-[11px]">
-              KIA
-            </div>
-            <span className="font-semibold text-slate-900 text-xs">KIA-Start Up Consult</span>
-          </div>
+          <KiaLogo size="sm" />
         </div>
       </header>
 

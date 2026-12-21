@@ -44,7 +44,7 @@ export default function GrantMatcher({ onApplicationAdopted }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs uppercase font-extrabold tracking-wider text-amber-600 flex items-center space-x-1.5">
             <Sparkles className="w-4 h-4" />
@@ -102,7 +102,7 @@ export default function GrantMatcher({ onApplicationAdopted }) {
           return (
             <div 
               key={grant.id}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4 hover:shadow-md transition"
+              className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4 hover:shadow-xs transition"
             >
               <div className="space-y-3">
                 {/* Header & Status */}
@@ -202,7 +202,7 @@ export default function GrantMatcher({ onApplicationAdopted }) {
                 {match.isAdoptable && (
                   <button
                     onClick={() => handleAdopt(match)}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition flex items-center space-x-1 shadow-sm"
+                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition flex items-center space-x-1 shadow-2xs"
                   >
                     <span>Adopt for Application Prep</span>
                     <ArrowRight className="w-3.5 h-3.5" />

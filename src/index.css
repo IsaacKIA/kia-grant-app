@@ -9,8 +9,9 @@
     --ink-secondary: #475569;
     --ink-muted: #64748b;
     --border-hairline: #e2e8f0;
-    --accent-brand: #b45309;
-    --accent-gold: #d97706;
+    --kia-gold: #e5a00d;
+    --kia-gold-deep: #c48406;
+    --kia-gold-soft: #fef9ec;
   }
 
   html {
@@ -18,11 +19,26 @@
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
+  code, pre, kbd, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
   body {
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     @apply antialiased selection:bg-amber-100 selection:text-slate-900;
   }
+}
+
+.bg-architectural-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.kia-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .tabular-nums {

@@ -8,6 +8,7 @@ import { grantService } from '../services/grantService';
 import { authService } from '../services/authService';
 import { crmService } from '../services/crmService';
 import { matchingService } from '../services/matchingService';
+import { RadialGauge } from './ui/DataVisuals';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -275,9 +276,24 @@ export default function CeoDashboardView({ onNavigateTab, onOpenNewClient, onOpe
             </div>
           </div>
 
-          <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Fee collection rate</span>
-            <span className="tabular-nums font-semibold text-slate-900">{collectionPct}% collected</span>
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-medium text-slate-500 block">Fee Collection Health</span>
+              <span className="tabular-nums text-xs font-semibold text-slate-900">
+                GH₵ {metrics.verifiedFeesAmount.toLocaleString()} confirmed
+              </span>
+              <span className="block tabular-nums text-[11px] text-slate-400">
+                GH₵ {metrics.outstandingFeesAmount.toLocaleString()} outstanding
+              </span>
+            </div>
+            <RadialGauge
+              value={collectionPct}
+              max={100}
+              size={64}
+              strokeWidth={6}
+              color={collectionPct >= 70 ? '#059669' : '#E5A00D'}
+              label={`${collectionPct}%`}
+            />
           </div>
         </div>
 

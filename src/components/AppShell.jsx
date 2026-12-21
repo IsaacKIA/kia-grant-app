@@ -5,6 +5,7 @@ import {
   Search, Plus, Lock, LogOut, Menu, X, UserCog
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
+import KiaLogo from './ui/KiaLogo';
 
 const NAV_GROUPS = [
   {
@@ -107,19 +108,9 @@ export default function AppShell({
             setActiveTab('ceo_dashboard');
             setMobileMenuOpen(false);
           }}
-          className="flex items-center gap-2.5 text-left group"
+          className="flex items-center text-left focus:outline-none"
         >
-          <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-amber-400 font-bold text-xs tracking-tight shrink-0">
-            KIA
-          </div>
-          <div className="leading-tight min-w-0">
-            <span className="block text-sm font-semibold text-slate-900 tracking-tight truncate">
-              KIA-Start Up
-            </span>
-            <span className="block text-[11px] text-slate-500 truncate">
-              Grant Advisory
-            </span>
-          </div>
+          <KiaLogo size="sm" />
         </button>
 
         <button

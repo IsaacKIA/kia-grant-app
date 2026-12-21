@@ -33,13 +33,13 @@ export default function OperationalReportsView() {
   return (
     <div className="space-y-6">
       {/* Control Banner */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
             <FileText className="w-3.5 h-3.5" />
             <span>Office Reports</span>
           </span>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
             Daily, Weekly & Monthly Reports
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -80,22 +80,22 @@ export default function OperationalReportsView() {
       </div>
 
       {/* Printable Report Document Sheet */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-8 max-w-5xl mx-auto print:border-none print:shadow-none print:p-0">
+      <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-2xs space-y-8 max-w-5xl mx-auto print:border-none print:shadow-none print:p-0">
         {/* Letterhead */}
         <div className="flex justify-between items-start border-b border-slate-200 pb-6">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-xl shadow-md">
+            <div className="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center font-semibold text-slate-950 text-xl shadow-xs">
               KIA
             </div>
             <div>
-              <h2 className="font-black text-slate-950 text-lg leading-tight tracking-tight">KIA-START UP CONSULT</h2>
+              <h2 className="font-semibold text-slate-950 text-lg leading-tight tracking-tight">KIA-START UP CONSULT</h2>
               <p className="text-xs text-slate-500 font-medium">Enterprise Grant Advisory, Readiness & Application Management</p>
               <p className="text-[10px] text-slate-400">Head Office: Accra Central, Greater Accra Region, Ghana</p>
             </div>
           </div>
 
           <div className="text-right">
-            <span className="inline-block px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider">
+            <span className="inline-block px-2.5 py-1 rounded bg-amber-100 text-amber-900 text-xs font-semibold uppercase tracking-wider">
               {reportType === 'daily' && 'Daily Operational Briefing'}
               {reportType === 'weekly' && 'Weekly Operational Digest'}
               {reportType === 'monthly' && 'Monthly Executive Management Review'}
@@ -109,29 +109,29 @@ export default function OperationalReportsView() {
         {reportType === 'daily' && (
           <div className="space-y-6">
             <div>
-              <h3 className="font-black text-slate-900 text-base">Executive Day-Start Status</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Executive Day-Start Status</h3>
               <p className="text-xs text-slate-500 mt-0.5">Critical items requiring management resolution before close of business.</p>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Active Cases</span>
-                <span className="text-2xl font-black text-slate-900 mt-1 block">{cases.length}</span>
+                <span className="text-2xl font-semibold text-slate-900 mt-1 block">{cases.length}</span>
                 <span className="text-[10px] text-slate-500 block">Under active management</span>
               </div>
               <div className="p-4 rounded-xl border border-rose-200 bg-rose-50/50">
                 <span className="text-[10px] uppercase font-bold text-rose-600 block">Overdue Tasks</span>
-                <span className="text-2xl font-black text-rose-700 mt-1 block">{overdueTasks.length}</span>
+                <span className="text-2xl font-semibold text-rose-700 mt-1 block">{overdueTasks.length}</span>
                 <span className="text-[10px] text-rose-600 block">SLA Breaches detected</span>
               </div>
               <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/50">
                 <span className="text-[10px] uppercase font-bold text-amber-600 block">Docs Under Review</span>
-                <span className="text-2xl font-black text-amber-800 mt-1 block">{pendingDocsCount}</span>
+                <span className="text-2xl font-semibold text-amber-800 mt-1 block">{pendingDocsCount}</span>
                 <span className="text-[10px] text-amber-600 block">Awaiting officer audit</span>
               </div>
               <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
                 <span className="text-[10px] uppercase font-bold text-emerald-600 block">Verified Fees</span>
-                <span className="text-2xl font-black text-emerald-800 mt-1 block">GH₵ {finance.verifiedPayments.toLocaleString()}</span>
+                <span className="text-2xl font-semibold text-emerald-800 mt-1 block">GH₵ {finance.verifiedPayments.toLocaleString()}</span>
                 <span className="text-[10px] text-emerald-600 block">Reconciled in bank</span>
               </div>
             </div>
@@ -169,24 +169,24 @@ export default function OperationalReportsView() {
         {reportType === 'weekly' && (
           <div className="space-y-6">
             <div>
-              <h3 className="font-black text-slate-900 text-base">Weekly Operational Velocity</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Weekly Operational Velocity</h3>
               <p className="text-xs text-slate-500 mt-0.5">Summary of client onboarding, readiness diagnostic completions, and proposal preparation.</p>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
                 <span className="text-[10px] font-bold text-slate-400 uppercase block">Proposals in Prep</span>
-                <span className="text-2xl font-black text-slate-900 mt-1 block">{activeApplications.length}</span>
+                <span className="text-2xl font-semibold text-slate-900 mt-1 block">{activeApplications.length}</span>
                 <span className="text-[11px] text-slate-500 block">Across 6 donor opportunities</span>
               </div>
               <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/50">
                 <span className="text-[10px] font-bold text-blue-600 uppercase block">Proposals Submitted</span>
-                <span className="text-2xl font-black text-blue-900 mt-1 block">{submittedApplications.length}</span>
+                <span className="text-2xl font-semibold text-blue-900 mt-1 block">{submittedApplications.length}</span>
                 <span className="text-[11px] text-blue-600 block">With verified submission refs</span>
               </div>
               <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
                 <span className="text-[10px] font-bold text-emerald-600 uppercase block">Grants Awarded</span>
-                <span className="text-2xl font-black text-emerald-900 mt-1 block">{awardedApplications.length}</span>
+                <span className="text-2xl font-semibold text-emerald-900 mt-1 block">{awardedApplications.length}</span>
                 <span className="text-[11px] text-emerald-600 block">Success fee triggered</span>
               </div>
             </div>
@@ -226,26 +226,26 @@ export default function OperationalReportsView() {
         {reportType === 'monthly' && (
           <div className="space-y-6">
             <div>
-              <h3 className="font-black text-slate-900 text-base">Monthly Strategic Grant Practice Review</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Monthly Strategic Grant Practice Review</h3>
               <p className="text-xs text-slate-500 mt-0.5">Pipeline conversion, fee collection reconciliation, and risk mitigations for the Board & CEO.</p>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Pipeline Invoiced</span>
-                <span className="text-xl font-black text-slate-900 mt-1 block">GH₵ {finance.totalInvoiced.toLocaleString()}</span>
+                <span className="text-xl font-semibold text-slate-900 mt-1 block">GH₵ {finance.totalInvoiced.toLocaleString()}</span>
               </div>
               <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block">Realized Collections</span>
-                <span className="text-xl font-black text-emerald-800 mt-1 block">GH₵ {finance.verifiedPayments.toLocaleString()}</span>
+                <span className="text-xl font-semibold text-emerald-800 mt-1 block">GH₵ {finance.verifiedPayments.toLocaleString()}</span>
               </div>
               <div className="p-4 rounded-xl border border-purple-200 bg-purple-50">
                 <span className="text-[10px] uppercase font-bold text-purple-700 block">Projected Success Fees</span>
-                <span className="text-xl font-black text-purple-900 mt-1 block">GH₵ {finance.projectedSuccessFees.toLocaleString()}</span>
+                <span className="text-xl font-semibold text-purple-900 mt-1 block">GH₵ {finance.projectedSuccessFees.toLocaleString()}</span>
               </div>
               <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50">
                 <span className="text-[10px] uppercase font-bold text-indigo-700 block">Submission Rate</span>
-                <span className="text-xl font-black text-indigo-900 mt-1 block">{submissionRate}%</span>
+                <span className="text-xl font-semibold text-indigo-900 mt-1 block">{submissionRate}%</span>
               </div>
             </div>
 

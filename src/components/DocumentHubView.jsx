@@ -59,9 +59,9 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Intelligent Document Hub & Verification Desk
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -71,7 +71,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
 
         <button
           onClick={() => setActiveTab('tokens')}
-          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition"
+          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
         >
           <Link2 className="w-4 h-4 text-amber-400" />
           <span>Generate Secure Client Link</span>
@@ -81,10 +81,10 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
       {/* Aggregate Indicators */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Pending Review */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1">
+        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs space-y-1">
           <span className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Under Staff Review</span>
           <div className="flex items-baseline space-x-2">
-            <span className={`text-3xl font-black ${reviewQueue.length > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+            <span className={`text-3xl font-semibold ${reviewQueue.length > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
               {reviewQueue.length}
             </span>
             <span className="text-xs text-slate-400">Needs review &lt;24h</span>
@@ -92,10 +92,10 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
         </div>
 
         {/* Verified Documents */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1">
+        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs space-y-1">
           <span className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Verified Documents</span>
           <div className="flex items-baseline space-x-2">
-            <span className="text-3xl font-black text-emerald-600">
+            <span className="text-3xl font-semibold text-emerald-600">
               {verifiedCount}
             </span>
             <span className="text-xs text-slate-400">/ {requirements.length} Total</span>
@@ -103,10 +103,10 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
         </div>
 
         {/* Missing / Correction */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1">
+        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs space-y-1">
           <span className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Outstanding / Missing</span>
           <div className="flex items-baseline space-x-2">
-            <span className="text-3xl font-black text-rose-600">
+            <span className="text-3xl font-semibold text-rose-600">
               {missingQueue.length}
             </span>
             <span className="text-xs text-slate-400">Requires follow-up</span>
@@ -114,10 +114,10 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
         </div>
 
         {/* Overall Completeness */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1">
+        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-2xs space-y-1">
           <span className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Global Verification Rate</span>
           <div className="flex items-baseline space-x-2">
-            <span className="text-3xl font-black text-slate-900">
+            <span className="text-3xl font-semibold text-slate-900">
               {requirements.length > 0 ? Math.round((verifiedCount / requirements.length) * 100) : 0}%
             </span>
             <span className="text-xs text-slate-400">Completeness</span>
@@ -126,7 +126,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center space-x-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold">
+      <div className="flex items-center space-x-2 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs text-xs font-semibold">
         <button
           onClick={() => setActiveTab('review_queue')}
           className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
@@ -135,7 +135,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
         >
           <span>Pending Verification Queue</span>
           {reviewQueue.length > 0 && (
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-amber-500 " />
           )}
         </button>
 
@@ -163,14 +163,14 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
       {activeTab === 'review_queue' && (
         <div className="space-y-3">
           {reviewQueue.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center text-slate-400 border border-slate-200">
+            <div className="bg-white rounded-xl p-12 text-center text-slate-400 border border-slate-200">
               ✅ All uploaded client documents have been inspected and verified!
             </div>
           ) : (
             reviewQueue.map(req => (
               <div
                 key={req.id}
-                className="bg-white rounded-xl p-4 border border-amber-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-amber-400 transition"
+                className="bg-white rounded-xl p-4 border border-amber-300 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-amber-400 transition"
               >
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
@@ -195,7 +195,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => setReviewingReq(req)}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1 shadow-sm"
+                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1 shadow-2xs"
                   >
                     <Eye className="w-3.5 h-3.5 text-amber-400" />
                     <span>Inspect & Verify</span>
@@ -210,7 +210,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
       {/* TAB 2: ALL CHECKLISTS */}
       {activeTab === 'all_docs' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex-1 min-w-[240px] relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -234,7 +234,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
             </select>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -295,7 +295,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
 
       {/* TAB 3: UPLOAD LINK GENERATOR */}
       {activeTab === 'tokens' && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-2xl mx-auto space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-6 max-w-2xl mx-auto space-y-6">
           <div>
             <h2 className="text-base font-bold text-slate-900">
               Generate Secure Client Upload Link
@@ -325,7 +325,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
 
             <button
               type="submit"
-              className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition shadow-sm"
+              className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition shadow-2xs"
             >
               Generate Cryptographic Upload Link
             </button>

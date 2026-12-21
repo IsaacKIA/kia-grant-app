@@ -85,9 +85,9 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Grant Application Acquisition Pipeline
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -114,7 +114,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
           {onOpenMatcher && (
             <button
               onClick={onOpenMatcher}
-              className="flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition"
+              className="flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-2xs transition"
             >
               <Plus className="w-4 h-4 text-amber-400" />
               <span>Match & Adopt Grant</span>
@@ -124,7 +124,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex-1 min-w-[240px] relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -157,7 +157,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
             return (
               <div 
                 key={stage.id}
-                className="bg-slate-100/70 rounded-2xl p-3.5 border border-slate-200 flex flex-col space-y-3 w-[290px] shrink-0"
+                className="bg-slate-100/70 rounded-xl p-3.5 border border-slate-200 flex flex-col space-y-3 w-[290px] shrink-0"
               >
                 {/* Column Header */}
                 <div className="flex items-center justify-between px-1">
@@ -183,7 +183,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
                       return (
                         <div 
                           key={app.id}
-                          className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-2.5 hover:shadow-md transition"
+                          className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-2.5 hover:shadow-xs transition"
                         >
                           <div className="flex items-center justify-between text-[10px]">
                             <span className="font-mono font-bold text-slate-400">{app.applicationNumber}</span>
@@ -223,29 +223,29 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
                           {app.status === 'opportunity_selected' && (
                             <button
                               onClick={() => handleAdvanceStage(app.id, 'proposal_preparation')}
-                              className="w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                              className="w-full py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
                             >
-                              <ArrowRight className="w-3.5 h-3.5" />
-                              <span>Start Proposal Draft</span>
+                              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                              <span>Advance to Proposal Draft</span>
                             </button>
                           )}
 
                           {app.status === 'proposal_preparation' && (
                             <button
                               onClick={() => handleAdvanceStage(app.id, 'budget_preparation')}
-                              className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                              className="w-full py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
                             >
-                              <ArrowRight className="w-3.5 h-3.5" />
-                              <span>Move to Budget</span>
+                              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                              <span>Advance to Budget</span>
                             </button>
                           )}
 
                           {app.status === 'budget_preparation' && (
                             <button
                               onClick={() => handleAdvanceStage(app.id, 'internal_review')}
-                              className="w-full py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                              className="w-full py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
                             >
-                              <ShieldCheck className="w-3.5 h-3.5" />
+                              <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                               <span>Send to QA Review</span>
                             </button>
                           )}
@@ -253,17 +253,17 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
                           {app.status === 'internal_review' && (
                             <button
                               onClick={() => setQaApp(app)}
-                              className="w-full py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                              className="w-full py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
                             >
-                              <ShieldCheck className="w-3.5 h-3.5" />
-                              <span>Review & Approve (QA)</span>
+                              <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
+                              <span>Review &amp; Approve (QA)</span>
                             </button>
                           )}
 
                           {app.status === 'approved_for_submission' && (
                             <button
                               onClick={() => setSubmittingApp(app)}
-                              className="w-full py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                              className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
                             >
                               <Send className="w-3.5 h-3.5" />
                               <span>Record Submission</span>
@@ -305,7 +305,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
         </div>
       ) : (
         /* Table View */
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden text-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -436,7 +436,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
       {/* Outcome Recording Modal */}
       {outcomeApp && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Record Funder Outcome</h3>

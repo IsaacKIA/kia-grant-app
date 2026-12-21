@@ -121,9 +121,9 @@ export default function TasksView() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Team Task & Accountability Workbench
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -133,7 +133,7 @@ export default function TasksView() {
 
         <button
           onClick={() => setIsNewTaskOpen(true)}
-          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition"
+          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
         >
           <Plus className="w-4 h-4 text-amber-400" />
           <span>Create New Task</span>
@@ -141,7 +141,7 @@ export default function TasksView() {
       </div>
 
       {/* Navigation Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs text-xs font-semibold">
         <button
           onClick={() => setActiveFilter('all')}
           className={`px-3 py-1.5 rounded-lg transition ${
@@ -196,7 +196,7 @@ export default function TasksView() {
       {/* Task List */}
       <div className="space-y-3">
         {filteredTasks.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center text-slate-400 border border-slate-200">
+          <div className="bg-white rounded-xl p-12 text-center text-slate-400 border border-slate-200">
             No tasks found in this queue.
           </div>
         ) : (
@@ -207,7 +207,7 @@ export default function TasksView() {
                 key={task.id}
                 className={`bg-white rounded-xl p-4 border transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                   task.escalationLevel === 2 
-                    ? 'border-rose-400 bg-rose-50/30 shadow-sm'
+                    ? 'border-rose-400 bg-rose-50/30 shadow-2xs'
                     : task.escalationLevel === 1
                     ? 'border-amber-300 bg-amber-50/20'
                     : 'border-slate-200 shadow-xs'
@@ -234,7 +234,7 @@ export default function TasksView() {
 
                     {/* Escalation Badges */}
                     {task.escalationLevel === 2 && (
-                      <span className="inline-flex items-center space-x-1 text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full animate-pulse">
+                      <span className="inline-flex items-center space-x-1 text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full ">
                         <ShieldAlert className="w-3 h-3" />
                         <span>CEO Level 2 Escalation ({task.daysOverdue}d overdue)</span>
                       </span>
@@ -305,7 +305,7 @@ export default function TasksView() {
       {/* Complete Task Modal */}
       {completingTask && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Record Task Completion</h3>
@@ -355,7 +355,7 @@ export default function TasksView() {
       {/* Reassign Modal */}
       {reassigningTask && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Reassign Task Responsibility</h3>
@@ -418,7 +418,7 @@ export default function TasksView() {
       {/* New Task Modal */}
       {isNewTaskOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <h3 className="font-bold text-sm">Create New Operational Task</h3>
               <button onClick={() => setIsNewTaskOpen(false)} className="text-slate-400 hover:text-white">✕</button>

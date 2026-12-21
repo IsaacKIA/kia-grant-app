@@ -138,13 +138,13 @@ export default function FinanceDeskView() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
             <DollarSign className="w-3.5 h-3.5" />
             <span>Payments & Invoices</span>
           </span>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
             Client Fees & Payment Records
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -155,7 +155,7 @@ export default function FinanceDeskView() {
         <div className="flex items-center space-x-3">
           <button
             onClick={() => setIsRecordingPayment(true)}
-            className="flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition"
+            className="flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-2xs transition"
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span>Record Payment</span>
@@ -163,7 +163,7 @@ export default function FinanceDeskView() {
 
           <button
             onClick={() => setIsCreatingInvoice(true)}
-            className="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition"
+            className="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs shadow-2xs transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create Invoice</span>
@@ -173,25 +173,25 @@ export default function FinanceDeskView() {
 
       {/* Financial Overview Metrics Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Invoiced</span>
-          <span className="text-xl font-black text-slate-900 block mt-1">
+          <span className="text-xl font-semibold text-slate-900 block mt-1">
             GH₵ {overview.totalInvoiced.toLocaleString()}
           </span>
           <span className="text-[11px] text-slate-500 mt-0.5 block">{overview.invoicesCount} active billing records</span>
         </div>
 
-        <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 shadow-sm">
+        <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 shadow-2xs">
           <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Verified Collections</span>
-          <span className="text-xl font-black text-emerald-800 block mt-1">
+          <span className="text-xl font-semibold text-emerald-800 block mt-1">
             GH₵ {overview.verifiedPayments.toLocaleString()}
           </span>
           <span className="text-[11px] text-emerald-700 mt-0.5 block">Reconciled in bank/MoMo</span>
         </div>
 
-        <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-200 shadow-sm">
+        <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-200 shadow-2xs">
           <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Pending Verification</span>
-          <span className="text-xl font-black text-amber-800 block mt-1">
+          <span className="text-xl font-semibold text-amber-800 block mt-1">
             GH₵ {overview.pendingVerificationPayments.toLocaleString()}
           </span>
           <span className="text-[11px] text-amber-700 mt-0.5 block">
@@ -199,9 +199,9 @@ export default function FinanceDeskView() {
           </span>
         </div>
 
-        <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-200 shadow-sm">
+        <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-200 shadow-2xs">
           <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider block">Projected Success Fees</span>
-          <span className="text-xl font-black text-indigo-900 block mt-1">
+          <span className="text-xl font-semibold text-indigo-900 block mt-1">
             GH₵ {overview.projectedSuccessFees.toLocaleString()}
           </span>
           <span className="text-[11px] text-indigo-700 mt-0.5 block">
@@ -234,7 +234,7 @@ export default function FinanceDeskView() {
           >
             <span>Payment Receipts ({payments.length})</span>
             {pendingPayments.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">
+              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-semibold">
                 {pendingPayments.length}
               </span>
             )}
@@ -255,7 +255,7 @@ export default function FinanceDeskView() {
 
       {/* VIEW 1: INVOICES REGISTRY */}
       {activeTab === 'invoices' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
@@ -341,7 +341,7 @@ export default function FinanceDeskView() {
         <div className="space-y-6">
           {/* Pending Verification Notice */}
           {pendingPayments.length > 0 && (
-            <div className="bg-amber-50 border border-amber-300 rounded-2xl p-5 shadow-sm">
+            <div className="bg-amber-50 border border-amber-300 rounded-xl p-5 shadow-2xs">
               <div className="flex items-center space-x-2 text-amber-800 font-bold text-sm mb-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
                 <span>Pending Financial Reconciliation Queue ({pendingPayments.length})</span>
@@ -352,7 +352,7 @@ export default function FinanceDeskView() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {pendingPayments.map(p => (
-                  <div key={p.id} className="bg-white p-4 rounded-xl border border-amber-200 shadow-sm flex flex-col justify-between">
+                  <div key={p.id} className="bg-white p-4 rounded-xl border border-amber-200 shadow-2xs flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start">
                         <span className="font-mono font-bold text-slate-900 text-xs">{p.receiptNumber}</span>
@@ -391,7 +391,7 @@ export default function FinanceDeskView() {
           )}
 
           {/* All Payments Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
             <div className="p-4 border-b border-slate-200 font-bold text-slate-900 text-sm">
               All Payment Receipts & Bank Transactions
             </div>
@@ -461,9 +461,9 @@ export default function FinanceDeskView() {
       {/* MODAL 1: CREATE INVOICE */}
       {isCreatingInvoice && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <h3 className="font-black text-slate-900 text-lg">Generate Official Invoice</h3>
+              <h3 className="font-semibold text-slate-900 text-lg">Generate Official Invoice</h3>
               <button onClick={() => setIsCreatingInvoice(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
@@ -574,9 +574,9 @@ export default function FinanceDeskView() {
       {/* MODAL 2: RECORD PAYMENT */}
       {isRecordingPayment && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <h3 className="font-black text-slate-900 text-lg">Record Client Payment</h3>
+              <h3 className="font-semibold text-slate-900 text-lg">Record Client Payment</h3>
               <button onClick={() => setIsRecordingPayment(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
@@ -677,9 +677,9 @@ export default function FinanceDeskView() {
       {/* MODAL 3: RECONCILE PAYMENT (Emmanuel Darko / CEO) */}
       {verifyingPayment && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-              <h3 className="font-black text-slate-900 text-base flex items-center space-x-2">
+              <h3 className="font-semibold text-slate-900 text-base flex items-center space-x-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
                 <span>Reconciliation Audit Desk</span>
               </h3>
@@ -734,7 +734,7 @@ export default function FinanceDeskView() {
       {/* MODAL 4: VIEW / PRINT OFFICIAL INVOICE */}
       {selectedInvoiceForPrint && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 my-8">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 my-8">
             {/* Action Bar */}
             <div className="flex justify-between items-center pb-4 border-b border-slate-200 no-print">
               <span className="font-bold text-slate-900 text-sm">Official Commercial Invoice</span>
@@ -761,11 +761,11 @@ export default function FinanceDeskView() {
               <div className="flex justify-between items-start">
                 <div>
                   <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm">
+                    <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-semibold text-slate-950 text-sm">
                       KIA
                     </div>
                     <div>
-                      <h2 className="font-black text-slate-950 text-base leading-none">KIA-START UP CONSULT</h2>
+                      <h2 className="font-semibold text-slate-950 text-base leading-none">KIA-START UP CONSULT</h2>
                       <span className="text-[10px] text-slate-500">Grant Advisory & Enterprise Readiness Practice</span>
                     </div>
                   </div>
@@ -776,7 +776,7 @@ export default function FinanceDeskView() {
                 </div>
 
                 <div className="text-right">
-                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">INVOICE</h1>
+                  <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">INVOICE</h1>
                   <span className="font-mono font-bold text-amber-600 text-sm block mt-0.5">
                     {selectedInvoiceForPrint.invoiceNumber}
                   </span>
@@ -790,7 +790,7 @@ export default function FinanceDeskView() {
               {/* Billed To */}
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Billed To:</span>
-                <h3 className="font-black text-slate-900 text-base mt-0.5">{selectedInvoiceForPrint.clientName}</h3>
+                <h3 className="font-semibold text-slate-900 text-base mt-0.5">{selectedInvoiceForPrint.clientName}</h3>
                 <p className="text-xs text-slate-600 mt-0.5">Applicant Entity Category: {selectedInvoiceForPrint.applicantType}</p>
               </div>
 
@@ -818,7 +818,7 @@ export default function FinanceDeskView() {
                   <tfoot className="bg-slate-50 border-t border-slate-200">
                     <tr>
                       <td colSpan="3" className="py-2.5 px-4 text-right font-bold text-slate-700">Total Due:</td>
-                      <td className="py-2.5 px-4 text-right font-black text-slate-900 text-sm">
+                      <td className="py-2.5 px-4 text-right font-semibold text-slate-900 text-sm">
                         GH₵ {selectedInvoiceForPrint.totalAmount.toLocaleString()}
                       </td>
                     </tr>

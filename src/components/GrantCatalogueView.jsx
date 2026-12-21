@@ -146,9 +146,9 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Verified Grant Opportunity Catalogue
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -163,7 +163,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
               setIsImporting(true);
               setImportError('');
             }}
-            className="flex items-center space-x-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition"
+            className="flex items-center space-x-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
           >
             <Upload className="w-4 h-4 text-emerald-200" />
             <span>Quick Import</span>
@@ -171,7 +171,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
 
           <button
             onClick={() => setIsCreatingGrant(true)}
-            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition"
+            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
           >
             <Plus className="w-4 h-4 text-amber-400" />
             <span>Add Opportunity Draft</span>
@@ -180,7 +180,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       </div>
 
       {/* Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex-1 min-w-[240px] relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -225,7 +225,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
           return (
             <div 
               key={grant.id}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4 hover:shadow-md transition"
+              className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4 hover:shadow-xs transition"
             >
               <div className="space-y-3">
                 {/* Status & Donor Header */}
@@ -432,7 +432,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       {/* Verify Grant Modal */}
       {verifyingGrant && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Official Source Verification</h3>
@@ -492,7 +492,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       {/* New Grant Modal */}
       {isCreatingGrant && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <h3 className="font-bold text-sm">Add New Grant Opportunity Draft</h3>
               <button onClick={() => setIsCreatingGrant(false)} className="text-slate-400 hover:text-white">✕</button>
@@ -620,7 +620,7 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
       {/* Quick Import Modal */}
       {isImporting && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">Quick Import &amp; Vet Grant Alerts</h3>

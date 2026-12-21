@@ -62,13 +62,13 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2 text-amber-700 font-extrabold uppercase text-xs">
             <Database className="w-4 h-4" />
             <span>Legacy Client Recovery & Data Reconciliation Desk</span>
           </div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
             Quarantine Staging Workbench ({stagedClients.length} Seed Records)
           </h1>
           <p className="text-xs text-slate-600 mt-1 max-w-3xl">
@@ -89,7 +89,7 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
       </div>
 
       {/* Filter / Search */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-3 text-xs">
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between gap-3 text-xs">
         <div className="flex-1 max-w-md relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -103,7 +103,7 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -185,7 +185,7 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
       {/* Reconciliation Modal */}
       {selectedClient && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Audit & Reconcile Legacy Candidate</h3>

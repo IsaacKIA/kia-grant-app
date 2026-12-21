@@ -123,7 +123,7 @@ export default function ReadinessCalculator({
   return (
     <div className="space-y-6">
       {/* Top Banner & Diagnostic Meter */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <span className="text-xs uppercase font-extrabold tracking-wider text-amber-600">
@@ -171,10 +171,10 @@ export default function ReadinessCalculator({
           <div className="flex items-center gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="relative flex items-center justify-center">
               <div 
-                className="w-20 h-20 rounded-full flex flex-col items-center justify-center border-4 shadow-sm"
+                className="w-20 h-20 rounded-full flex flex-col items-center justify-center border-4 shadow-2xs"
                 style={{ borderColor: readiness.tier.color, backgroundColor: 'white' }}
               >
-                <span className="text-2xl font-black text-slate-900">{readiness.totalScore}</span>
+                <span className="text-2xl font-semibold text-slate-900">{readiness.totalScore}</span>
                 <span className="text-[10px] font-semibold text-slate-400 -mt-1">/ 100</span>
               </div>
             </div>
@@ -204,7 +204,7 @@ export default function ReadinessCalculator({
           <div className="flex items-center space-x-3">
             <button
               onClick={handleSave}
-              className="flex items-center space-x-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-sm"
+              className="flex items-center space-x-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-2xs"
             >
               <Save className="w-4 h-4 text-amber-400" />
               <span>{saveSuccess ? 'Assessment Saved!' : 'Save Diagnostic Snapshot'}</span>
@@ -212,7 +212,7 @@ export default function ReadinessCalculator({
 
             <button
               onClick={handleExport}
-              className="flex items-center space-x-1.5 px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 rounded-xl text-xs font-bold transition shadow-sm"
+              className="flex items-center space-x-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-2xs"
             >
               <Download className="w-4 h-4" />
               <span>Export Official A4 Report</span>
@@ -236,7 +236,7 @@ export default function ReadinessCalculator({
           });
 
           return (
-            <div key={pillar.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div key={pillar.id} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
               {/* Pillar Header */}
               <button
                 type="button"

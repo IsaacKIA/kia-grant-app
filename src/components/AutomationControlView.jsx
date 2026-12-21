@@ -45,13 +45,13 @@ export default function AutomationControlView({ onNavigateCase }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
             <Zap className="w-3.5 h-3.5" />
             <span>Automatic Checks & Reminders</span>
           </span>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight mt-1">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
             Automatic Reminders & Alerts
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -63,7 +63,7 @@ export default function AutomationControlView({ onNavigateCase }) {
           <button
             onClick={handleSendReminders}
             disabled={isSendingReminders}
-            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-all disabled:opacity-50"
+            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition-all disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5 text-amber-400" />
             <span>{isSendingReminders ? 'Sending Reminders...' : 'Send Client Reminders'}</span>
@@ -72,7 +72,7 @@ export default function AutomationControlView({ onNavigateCase }) {
           <button
             onClick={handleRunAudit}
             disabled={isRunning}
-            className="flex items-center space-x-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs shadow-md shadow-amber-500/10 transition-all disabled:opacity-50"
+            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-xs shadow-amber-500/10 transition-all disabled:opacity-50"
           >
             {isRunning ? (
               <>
@@ -90,7 +90,7 @@ export default function AutomationControlView({ onNavigateCase }) {
       </div>
 
       {lastReminderSummary && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-3">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <strong className="font-bold">Client Reminder Check Complete:</strong>{' '}
@@ -153,7 +153,7 @@ export default function AutomationControlView({ onNavigateCase }) {
 
       {/* Real-time Audit Trigger Results (if run) */}
       {lastAuditResult && (
-        <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 shadow-lg space-y-4">
+        <div className="bg-slate-900 text-white rounded-xl p-6 border border-slate-800 shadow-lg space-y-4">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
@@ -165,21 +165,21 @@ export default function AutomationControlView({ onNavigateCase }) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
               <span className="text-slate-400 block text-[10px] uppercase font-bold">Cases Scanned</span>
-              <span className="text-lg font-black text-white mt-0.5 block">{lastAuditResult.casesScanned}</span>
+              <span className="text-lg font-semibold text-white mt-0.5 block">{lastAuditResult.casesScanned}</span>
             </div>
             <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
               <span className="text-slate-400 block text-[10px] uppercase font-bold">Applications Scanned</span>
-              <span className="text-lg font-black text-white mt-0.5 block">{lastAuditResult.applicationsScanned}</span>
+              <span className="text-lg font-semibold text-white mt-0.5 block">{lastAuditResult.applicationsScanned}</span>
             </div>
             <div className="bg-rose-950/40 p-3 rounded-xl border border-rose-800/60">
               <span className="text-rose-400 block text-[10px] uppercase font-bold">14-Day CEO Escalations</span>
-              <span className="text-lg font-black text-rose-300 mt-0.5 block">
+              <span className="text-lg font-semibold text-rose-300 mt-0.5 block">
                 {lastAuditResult.inactivityCeoEscalations.length}
               </span>
             </div>
             <div className="bg-amber-950/40 p-3 rounded-xl border border-amber-800/60">
               <span className="text-amber-400 block text-[10px] uppercase font-bold">Deadline Alerts</span>
-              <span className="text-lg font-black text-amber-300 mt-0.5 block">
+              <span className="text-lg font-semibold text-amber-300 mt-0.5 block">
                 {lastAuditResult.deadlineAlerts.length}
               </span>
             </div>
@@ -221,8 +221,8 @@ export default function AutomationControlView({ onNavigateCase }) {
       )}
 
       {/* Automated Policies Matrix */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <h3 className="font-black text-slate-900 text-base mb-1">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
+        <h3 className="font-semibold text-slate-900 text-base mb-1">
           Active Scheduled Operational Policies
         </h3>
         <p className="text-xs text-slate-500 mb-4">
@@ -252,7 +252,7 @@ export default function AutomationControlView({ onNavigateCase }) {
       </div>
 
       {/* Historical Audit Execution Logs */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
         <div className="p-4 border-b border-slate-200 flex items-center justify-between">
           <span className="font-bold text-slate-900 text-sm">Background Automation Audit History</span>
           <span className="text-xs text-slate-400 font-mono">{logs.length} logged events</span>
@@ -293,9 +293,9 @@ export default function AutomationControlView({ onNavigateCase }) {
       {/* Log Details Modal */}
       {selectedLogForDetails && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
-              <h3 className="font-black text-slate-900 text-base">Automation Execution Trace</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Automation Execution Trace</h3>
               <button onClick={() => setSelectedLogForDetails(null)} className="text-slate-400 hover:text-slate-600">✕</button>
             </div>
 

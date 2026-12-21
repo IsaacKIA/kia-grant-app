@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Printer, Compass, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { PILLARS } from '../data/criteria';
 import { readinessService } from '../services/readinessService';
+import KiaLogo from './ui/KiaLogo';
 import { authService } from '../services/authService';
 
 export default function PrintableReport({ clients, selectedClient, onBack }) {
@@ -58,19 +59,12 @@ export default function PrintableReport({ clients, selectedClient, onBack }) {
       {/* The Printable Document (A4 Styling) */}
       <div className="bg-white p-8 md:p-12 rounded-2xl border border-slate-200 shadow-lg max-w-4xl mx-auto print:p-0 print:border-none print:shadow-none text-slate-800">
         {/* Letterhead */}
-        <div className="flex items-start justify-between pb-6 border-b-2 border-slate-900 mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-amber-400 font-bold shadow">
-              <Compass className="w-7 h-7" />
-            </div>
-            <div>
-              <h1 className="text-xl font-black tracking-tight text-slate-900">
-                KIA-START UP CONSULT
-              </h1>
-              <p className="text-xs text-slate-500 font-medium">
-                Accra, Ghana • Grant Advisory & Business Readiness Practice
-              </p>
-            </div>
+        <div className="flex items-start justify-between pb-6 border-b border-slate-300 mb-6">
+          <div className="space-y-1.5">
+            <KiaLogo size="md" />
+            <p className="text-xs text-slate-500 font-medium">
+              Accra, Ghana &middot; Grant Advisory &amp; Business Readiness Practice
+            </p>
           </div>
 
           <div className="text-right">
