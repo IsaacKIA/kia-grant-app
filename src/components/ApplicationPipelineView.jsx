@@ -8,6 +8,7 @@ import { applicationService, APPLICATION_STAGES } from '../services/applicationS
 import { STAFF_USERS } from '../services/authService';
 import QaReviewModal from './QaReviewModal';
 import SubmissionRecordModal from './SubmissionRecordModal';
+import ProposalWorkbenchModal from './ProposalWorkbenchModal';
 import { toast } from './ToastProvider';
 
 export default function ApplicationPipelineView({ onOpenMatcher }) {
@@ -20,6 +21,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
   const [qaApp, setQaApp] = useState(null);
   const [submittingApp, setSubmittingApp] = useState(null);
   const [outcomeApp, setOutcomeApp] = useState(null);
+  const [workbenchApp, setWorkbenchApp] = useState(null);
 
   // Outcome form state
   const [outcomeStatus, setOutcomeStatus] = useState('awarded');
@@ -208,6 +210,16 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
                           </div>
 
                           {/* Specific Context Actions */}
+                          {['opportunity_selected', 'proposal_preparation', 'budget_preparation', 'internal_review'].includes(app.status) && (
+                            <button
+                              type="button"
+                              onClick={() => setWorkbenchApp(app)}
+                              className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs transition flex items-center justify-center space-x-1"
+                            >
+                              <span>Open Proposal &amp; Budget Workbench</span>
+                            </button>
+                          )}
+
                           {app.status === 'opportunity_selected' && (
                             <button
                               onClick={() => handleAdvanceStage(app.id, 'proposal_preparation')}
@@ -497,6 +509,14 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
             </form>
           </div>
         </div>
+      )}
+
+      {workbenchApp && (
+        <ProposalWorkbenchModal
+          application={workbenchApp}
+          onClose={() => setWorkbenchApp(null)}
+          onSaved={() => refreshApplications()}
+        />
       )}
     </div>
   );

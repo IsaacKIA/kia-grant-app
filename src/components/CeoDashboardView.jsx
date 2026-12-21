@@ -6,6 +6,8 @@ import {
 import { dashboardService } from '../services/dashboardService';
 import { grantService } from '../services/grantService';
 import { authService } from '../services/authService';
+import { crmService } from '../services/crmService';
+import { matchingService } from '../services/matchingService';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -31,7 +33,11 @@ export default function CeoDashboardView({ onNavigateTab, onOpenNewClient, onOpe
     .filter(g => g.status === 'verified_open')
     .sort((a, b) => (a.closingDate || '9999-12-31').localeCompare(b.closingDate || '9999-12-31'));
 
-  const closingSoonGrants = openGrants.slice(0, 4);
+  const activeCases = crmService.getCases();
+  const closingSoonGrants = openGrants.slice(0, 4).map(grant => ({
+    grant,
+    matchedCount: matchingService.getRecommendedClientsForGrant(grant, activeCases).length
+  }));
 
   const funnelStages = [
     { label: 'Fee Pending / Onboarding', count: metrics.feePendingCount, color: 'bg-amber-500' },
@@ -293,14 +299,21 @@ export default function CeoDashboardView({ onNavigateTab, onOpenNewClient, onOpe
           </div>
 
           <div className="divide-y divide-slate-100">
-            {closingSoonGrants.map(grant => (
+            {closingSoonGrants.map(({ grant, matchedCount }) => (
               <div
                 key={grant.id}
                 onClick={() => onNavigateTab('grants')}
                 className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 -mx-2 px-2 rounded-lg cursor-pointer transition"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-900 truncate">{grant.title}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-semibold text-slate-900 truncate">{grant.title}</p>
+                    {matchedCount > 0 && (
+                      <span className="shrink-0 tabular-nums px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-semibold">
+                        {matchedCount} match{matchedCount > 1 ? 'es' : ''}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-slate-500 truncate">
                     {grant.fundingOrganization} &middot; {grant.currency === 'GHS' ? 'GH₵' : grant.currency} {grant.maxFundingAmount.toLocaleString()}
                   </p>

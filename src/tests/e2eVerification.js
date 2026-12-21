@@ -255,6 +255,24 @@ async function runAllScenarios() {
     assert(Boolean(teamLeadCred?.hash?.startsWith('pbkdf2$100000$')), 'Local staff credentials use PBKDF2-SHA256 (100,000 iterations)');
   }
 
+  // 10. PROPOSAL & MILESTONE BUDGET WORKBENCH
+  console.log('\n--- SCENARIO 10: Proposal & Milestone Budget Workbench ---');
+  const workbenchSaved = await applicationService.saveProposalWorkbench(app.id, {
+    proposalDraft: {
+      executiveSummary: 'Volta Green Agro-Processing requests grant funding to scale solar drying capacity across 120 smallholder farms in Volta Region.',
+      problemContext: 'Post-harvest losses exceed 30% for smallholder spice and fruit farmers in southern Volta.',
+      implementationPlan: 'Q1 procurement, Q2 solar tunnel installation, Q3 farmer cooperative training, Q4 export certification.',
+      impactSustainability: 'Creates 45 direct rural youth jobs and increases cooperative revenue by 60%.'
+    },
+    budgetItems: [
+      { id: 'b1', category: 'Equipment & Machinery', description: 'Solar dehydration units', quantity: 2, unitCost: 50000 },
+      { id: 'b2', category: 'Training & Capacity Building', description: 'Cooperative QA training', quantity: 1, unitCost: 25000 }
+    ],
+    submitToQa: false
+  });
+  assert(workbenchSaved.targetFundingAmount === 125000, `Proposal workbench computed exact milestone budget (GH₵ ${workbenchSaved.targetFundingAmount})`);
+  assert(Boolean(workbenchSaved.proposalDraft?.executiveSummary), 'Proposal narrative sections persisted on application');
+
   console.log('\n===============================================================');
   console.log(`✅ VERIFICATION COMPLETE: ${passedTests}/${totalTests} TESTS PASSED (100% SUCCESS)`);
   console.log('===============================================================\n');

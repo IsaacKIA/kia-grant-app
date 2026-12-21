@@ -31,6 +31,7 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
   const [requirements, setRequirements] = useState([]);
   const [caseSummary, setCaseSummary] = useState(null);
   const [applications, setApplications] = useState([]);
+  const [readinessAssessment, setReadinessAssessment] = useState(null);
   const [activeReqId, setActiveReqId] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [clientNote, setClientNote] = useState('');
@@ -49,6 +50,7 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
         setRequirements(reqs);
         setCaseSummary(val.caseSummary || null);
         setApplications(val.applications || []);
+        setReadinessAssessment(val.readinessAssessment || null);
         if (reqs.length > 0) setActiveReqId(reqs[0].id);
       } else {
         setTokenStatus({ valid: false, checking: false, error: val.error });
@@ -152,31 +154,36 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
   }
 
   const activeReq = requirements.find(r => r.id === activeReqId);
+  const verifiedDocsCount = requirements.filter(r => r.status === 'verified').length;
+  const docProgressPct = requirements.length > 0 ? Math.round((verifiedDocsCount / requirements.length) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Banner */}
-      <header className="bg-slate-900 text-white shadow-md">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div className="min-h-screen bg-[#f7f8fa] flex flex-col font-sans">
+      {/* Editorial Top Header */}
+      <header className="bg-white border-b border-slate-200/90 sticky top-0 z-20">
+        <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-xs shadow-md">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 font-bold flex items-center justify-center text-xs">
               KIA
             </div>
             <div>
-              <span className="font-extrabold text-sm tracking-tight text-white block">KIA-START UP CONSULT</span>
-              <span className="text-[10px] text-slate-400">Secure Client Document Upload Portal</span>
+              <span className="font-semibold text-sm tracking-tight text-slate-900 block leading-tight">
+                KIA-Start Up Consult
+              </span>
+              <span className="text-[11px] text-slate-500">Client Readiness &amp; Document Portal</span>
             </div>
           </div>
 
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1 text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
-              <ShieldCheck className="w-3 h-3" />
-              <span>Encrypted Session</span>
+            <span className="inline-flex items-center space-x-1 text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-1 rounded-md font-medium">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Encrypted Link</span>
             </span>
             {onExitPortal && (
               <button
+                type="button"
                 onClick={onExitPortal}
-                className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg font-bold"
+                className="text-xs bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition"
               >
                 Exit Portal
               </button>
@@ -186,16 +193,72 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
-        {/* Welcome Card */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            Client Portal — {tokenStatus.tokenRecord?.clientName}
-          </h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            Upload your required documents, replace any files needing correction, and track your grant application progress below.
-          </p>
+      <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5">
+        {/* Welcome + Document Completion Summary */}
+        <div className="bg-white rounded-xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Client Workspace</p>
+              <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-0.5">
+                {tokenStatus.tokenRecord?.clientName}
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Upload required documents, track verification status, and view your grant readiness &amp; active applications.
+              </p>
+            </div>
+            <div className="text-left sm:text-right shrink-0">
+              <span className="text-[11px] text-slate-500 block">Dossier Verified</span>
+              <strong className="tabular-nums text-lg font-semibold text-slate-900">
+                {verifiedDocsCount} / {requirements.length} ({docProgressPct}%)
+              </strong>
+            </div>
+          </div>
+
+          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+              style={{ width: `${docProgressPct}%` }}
+            />
+          </div>
         </div>
+
+        {/* Client Readiness Score Card (Portal 2.0) */}
+        {readinessAssessment && (
+          <div className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Grant Readiness Score</h2>
+                <p className="text-[11px] text-slate-500">
+                  Assessed on {new Date(readinessAssessment.assessedAt).toLocaleDateString('en-GB')}
+                </p>
+              </div>
+              <div className="text-right">
+                <span className="tabular-nums text-2xl font-semibold text-slate-900">
+                  {readinessAssessment.totalScore}
+                  <span className="text-xs text-slate-400 font-normal"> / 100</span>
+                </span>
+                {readinessAssessment.tier?.label && (
+                  <span className="block text-[11px] font-medium text-emerald-700">
+                    {readinessAssessment.tier.label}
+                  </span>
+                )}
+              </div>
+            </div>
+            {Array.isArray(readinessAssessment.gaps) && readinessAssessment.gaps.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                <p className="text-[11px] font-medium text-slate-600">Top Recommended Actions to Unlock More Grants:</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {readinessAssessment.gaps.slice(0, 4).map((gap, i) => (
+                    <div key={i} className="text-[11px] bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+                      <strong className="text-slate-800 block">{gap.criterionTitle}</strong>
+                      <span className="text-slate-500">{gap.fixAction}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Case & Grant Application Progress */}
         {(caseSummary || applications.length > 0) && (

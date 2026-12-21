@@ -330,19 +330,57 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
                               No active registered clients currently match this grant&apos;s sector, entity type, and region.
                             </p>
                           ) : (
-                            recommendations.map(({ clientCase, evaluation }) => (
-                              <div key={clientCase.id} className="bg-white rounded-lg p-2.5 border border-slate-200 flex items-center justify-between gap-2">
-                                <div>
-                                  <div className="font-bold text-slate-900">{clientCase.legalName}</div>
-                                  <div className="text-[10px] text-slate-500">
-                                    {clientCase.sector} &bull; {clientCase.applicantType} &bull; Score: {evaluation.clientScore}/100
+                            recommendations.map(({ clientCase, evaluation }) => {
+                              const rawPhone = clientCase.primaryContact?.whatsapp || clientCase.primaryContact?.phone || '';
+                              const cleanDigits = rawPhone.replace(/[^\d]/g, '');
+                              const ghanaWa = cleanDigits.startsWith('0') && cleanDigits.length === 10
+                                ? `233${cleanDigits.slice(1)}`
+                                : cleanDigits;
+                              const curSymbol = grant.currency === 'GHS' ? 'GH₵' : (grant.currency || 'USD');
+                              const pitchMsg = `Hello ${clientCase.primaryContact?.fullName || clientCase.tradingName}, great news from KIA-Start Up Consult! ${clientCase.legalName} matches "${grant.title}" by ${grant.fundingOrganization} (${curSymbol} ${grant.minFundingAmount.toLocaleString()}–${grant.maxFundingAmount.toLocaleString()}, closing ${grant.closingDate}). Reply if you'd like us to begin preparing your application.`;
+                              const waUrl = ghanaWa ? `https://wa.me/${ghanaWa}?text=${encodeURIComponent(pitchMsg)}` : '';
+                              const mailUrl = clientCase.primaryContact?.email
+                                ? `mailto:${clientCase.primaryContact.email}?subject=${encodeURIComponent(`Grant Match: ${grant.title}`)}&body=${encodeURIComponent(pitchMsg)}`
+                                : '';
+
+                              return (
+                                <div key={clientCase.id} className="bg-white rounded-lg p-2.5 border border-slate-200 space-y-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div>
+                                      <div className="font-semibold text-slate-900">{clientCase.legalName}</div>
+                                      <div className="text-[10px] text-slate-500 tabular-nums">
+                                        {clientCase.sector} &bull; {clientCase.applicantType} &bull; Score: {evaluation.clientScore}/100
+                                      </div>
+                                    </div>
+                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${evaluation.badgeClass}`}>
+                                      {evaluation.missingInformation.length === 0 ? 'Strong Match' : `${evaluation.missingInformation.length} Gap(s)`}
+                                    </span>
                                   </div>
+                                  {(waUrl || mailUrl) && (
+                                    <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                                      {waUrl && (
+                                        <a
+                                          href={waUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-medium transition"
+                                        >
+                                          Pitch on WhatsApp
+                                        </a>
+                                      )}
+                                      {mailUrl && (
+                                        <a
+                                          href={mailUrl}
+                                          className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-medium transition"
+                                        >
+                                          Email Client
+                                        </a>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${evaluation.badgeClass}`}>
-                                  {evaluation.missingInformation.length === 0 ? 'Strong Match' : `${evaluation.missingInformation.length} Gap(s)`}
-                                </span>
-                              </div>
-                            ))
+                              );
+                            })
                           )}
                         </div>
                       )}

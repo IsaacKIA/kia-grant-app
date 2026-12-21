@@ -3,6 +3,7 @@ import { taskService } from './taskService';
 import { authService } from './authService';
 import { crmService } from './crmService';
 import { applicationService } from './applicationService';
+import { readinessService } from './readinessService';
 import { supabase, isSupabaseConfigured, isUuid } from '../lib/supabase';
 
 function mapSupabaseReqRow(row) {
@@ -471,7 +472,8 @@ export const documentService = {
             tokenRecord: data.tokenRecord,
             requirements: mappedReqs,
             caseSummary: data.caseSummary || null,
-            applications: Array.isArray(data.applications) ? data.applications : []
+            applications: Array.isArray(data.applications) ? data.applications : [],
+            readinessAssessment: data.readinessAssessment || null
           };
         }
       } catch (e) {
@@ -482,6 +484,7 @@ export const documentService = {
     if (!localVal.valid) return localVal;
     const localCase = await crmService.getCaseById(localVal.tokenRecord.caseId);
     const localApps = applicationService.getApplications().filter(a => a.caseId === localVal.tokenRecord.caseId);
+    const localReadiness = readinessService.getLatestAssessmentForCase(localVal.tokenRecord.caseId);
     return {
       ...localVal,
       source: 'local',
@@ -493,7 +496,13 @@ export const documentService = {
         nextActionDueDate: localCase.nextActionDueDate,
         waitingReason: localCase.waitingReason
       } : null,
-      applications: localApps
+      applications: localApps,
+      readinessAssessment: localReadiness ? {
+        totalScore: localReadiness.totalScore,
+        tier: localReadiness.tier,
+        gaps: localReadiness.gaps || [],
+        assessedAt: localReadiness.assessedAt
+      } : null
     };
   },
 

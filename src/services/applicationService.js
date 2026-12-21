@@ -157,6 +157,12 @@ export const applicationService = {
           internalQaDeadline: localMatch?.internalQaDeadline || row.funder_deadline || '2026-12-15',
           proposalSummary: localMatch?.proposalSummary || '',
           budgetSummary: localMatch?.budgetSummary || '',
+          proposalDraft: row.proposal_draft && Object.keys(row.proposal_draft).length > 0
+            ? row.proposal_draft
+            : (localMatch?.proposalDraft || {}),
+          budgetItems: Array.isArray(row.budget_items) && row.budget_items.length > 0
+            ? row.budget_items
+            : (localMatch?.budgetItems || []),
           qaReview: row.qa_reviewed_at
             ? {
                 decision: row.qa_status === 'approved' ? 'approved' : 'revisions_required',
@@ -538,6 +544,72 @@ export const applicationService = {
       action: 'record_outcome',
       newState: { status: isAwarded ? 'awarded' : 'rejected', awardedAmount: parsedAmount },
       notes: `Recorded outcome ${outcomeStatus.toUpperCase()} for ${target.applicationNumber}`
+    });
+
+    return updated.find(a => a.id === applicationId);
+  },
+
+  async saveProposalWorkbench(applicationId, { proposalDraft = {}, budgetItems = [], targetFundingAmount, submitToQa = false }) {
+    const apps = this.getApplications();
+    const target = apps.find(a => a.id === applicationId);
+    if (!target) throw new Error('Application not found');
+
+    const computedBudget = Array.isArray(budgetItems)
+      ? budgetItems.reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unitCost) || 0), 0)
+      : 0;
+    const resolvedTarget = Number(targetFundingAmount) || computedBudget || target.targetFundingAmount;
+    const nextStatus = submitToQa
+      ? 'internal_review'
+      : target.status === 'opportunity_selected'
+      ? 'proposal_preparation'
+      : target.status;
+
+    const updated = apps.map(a => {
+      if (a.id === applicationId) {
+        return {
+          ...a,
+          status: nextStatus,
+          targetFundingAmount: resolvedTarget,
+          proposalDraft,
+          proposalSummary: proposalDraft.executiveSummary || a.proposalSummary || '',
+          budgetItems,
+          budgetSummary: `${budgetItems.length} line item(s) totaling ${resolvedTarget.toLocaleString()}`,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return a;
+    });
+
+    this.saveApplications(updated);
+
+    if (isSupabaseConfigured && supabase && isUuid(applicationId)) {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          await supabase
+            .from('grant_applications')
+            .update({
+              status: nextStatus,
+              target_funding_amount: resolvedTarget,
+              proposal_draft: proposalDraft,
+              budget_items: budgetItems,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', applicationId);
+        }
+      } catch (e) {
+        console.warn('Supabase proposal workbench sync skipped:', e);
+      }
+    }
+
+    await auditService.logEvent({
+      entityType: 'application',
+      entityId: applicationId,
+      action: submitToQa ? 'submit_proposal_to_qa' : 'save_proposal_workbench',
+      newState: { status: nextStatus, targetFundingAmount: resolvedTarget, budgetLineCount: budgetItems.length },
+      notes: submitToQa
+        ? `Submitted proposal & milestone budget (${resolvedTarget.toLocaleString()}) to Internal QA for ${target.applicationNumber}`
+        : `Saved proposal narrative & milestone budget draft (${resolvedTarget.toLocaleString()}) for ${target.applicationNumber}`
     });
 
     return updated.find(a => a.id === applicationId);
