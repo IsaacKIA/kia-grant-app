@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { X, Send, FileCheck } from 'lucide-react';
+import { X, Send, FileCheck, CheckCircle2, MessageSquare, Mail } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
+import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
 export default function SubmissionRecordModal({ application, onClose, onSubmitted }) {
   const [referenceNumber, setReferenceNumber] = useState('');
   const [evidenceNote, setEvidenceNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sealedComms, setSealedComms] = useState(null);
 
   if (!application) return null;
 
@@ -30,7 +32,15 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
       setIsSubmitting(false);
       toast.success('Official submission reference sealed.');
       onSubmitted();
-      onClose();
+      setSealedComms(
+        buildMilestoneClientUpdate({
+          milestone: 'application_submitted',
+          caseId: application.caseId,
+          clientName: application.clientName,
+          grantTitle: application.grantTitle,
+          referenceNumber: referenceNumber.trim()
+        })
+      );
     } catch (err) {
       setIsSubmitting(false);
       toast.error(err.message);
@@ -57,6 +67,52 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
           </button>
         </div>
 
+        {sealedComms ? (
+          <div className="p-6 space-y-4 text-xs">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Submission Reference Permanently Sealed</span>
+              </div>
+              <p className="text-[11px] text-emerald-900">
+                Reference <strong className="font-mono">{referenceNumber.trim()}</strong> is locked in the audit log. Send instant confirmation to <strong>{sealedComms.clientName}</strong>:
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {sealedComms.whatsappHref && (
+                <a
+                  href={sealedComms.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>WhatsApp Submission Proof</span>
+                </a>
+              )}
+              {sealedComms.mailtoHref && (
+                <a
+                  href={sealedComms.mailtoHref}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email Confirmation</span>
+                </a>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div className="bg-amber-50 p-3 rounded-xl border border-amber-200 text-amber-900 text-[11px] space-y-1">
             <strong className="font-semibold block">Official Reference Required:</strong>
@@ -115,6 +171,7 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

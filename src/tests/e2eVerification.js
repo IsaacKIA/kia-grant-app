@@ -273,6 +273,52 @@ async function runAllScenarios() {
   assert(workbenchSaved.targetFundingAmount === 125000, `Proposal workbench computed exact milestone budget (GH₵ ${workbenchSaved.targetFundingAmount})`);
   assert(Boolean(workbenchSaved.proposalDraft?.executiveSummary), 'Proposal narrative sections persisted on application');
 
+  // 11. INTERNAL EXCELLENCE: PAYMENT SETTINGS, MORNING DIGEST, CLIENT COMMS & PROPOSAL EXPORT
+  console.log('\n--- SCENARIO 11: Payment Settings, Morning Digest, Milestone Comms & Proposal Export ---');
+  const updatedSettings = await financeService.updatePaymentSettings({
+    momoNumber: '024 900 1122',
+    momoAccountName: 'KIA-START UP CONSULT',
+    bankName: 'Absa Bank Ghana — Accra',
+    bankAccountNumber: '0991122334',
+    bankAccountName: 'KIA-START UP CONSULT LTD',
+    officePhone: '+233 24 900 1122',
+    officeEmail: 'info@kiastartupconsult.com'
+  });
+  assert(updatedSettings.momoNumber === '024 900 1122', 'Configurable KIA MoMo account saved cleanly');
+  const freshInvoice = await financeService.createInvoice({
+    caseId: testCase.id,
+    clientName: testCase.tradingName,
+    applicantType: 'SME',
+    invoiceType: 'engagement_fee',
+    items: [{ description: 'Advisory Engagement', quantity: 1, unitPrice: 200 }]
+  });
+  assert(freshInvoice.paymentDetails.momoNumber === '024 900 1122', 'New invoices inherit live configured KIA payment settings (no hardcoded dummy defaults)');
+
+  const morningBrief = automationService.buildMorningDigest();
+  assert(typeof morningBrief.plainText === 'string' && morningBrief.plainText.includes('MORNING OPERATIONS BRIEF'), 'Morning Operations Brief generated with live summary text');
+
+  const { buildMilestoneClientUpdate } = await import('../utils/clientComms.js');
+  const subUpdate = buildMilestoneClientUpdate({
+    milestone: 'application_submitted',
+    caseId: testCase.id,
+    clientName: testCase.tradingName,
+    grantTitle: app.grantTitle,
+    referenceNumber: 'TEF-2026-GH-8812'
+  });
+  assert(subUpdate.message.includes('TEF-2026-GH-8812') && Boolean(subUpdate.whatsappHref), 'Milestone submission update embeds official reference & Ghana WhatsApp link');
+
+  const { buildProposalDocumentHtml, generateStructuredDraftOutline } = await import('../utils/proposalExport.js');
+  const outline = generateStructuredDraftOutline({ application: workbenchSaved, grant: null, totalBudget: 125000, currencySymbol: 'GH₵' });
+  assert(outline.executiveSummary.includes('125,000'), 'Structured draft outline scaffolds client-specific narrative');
+  const exportedHtml = buildProposalDocumentHtml({
+    application: workbenchSaved,
+    grant: null,
+    draft: workbenchSaved.proposalDraft,
+    budgetItems: workbenchSaved.budgetItems,
+    currencySymbol: 'GH₵'
+  });
+  assert(exportedHtml.includes('KIA') && exportedHtml.includes('125,000'), 'Branded executive Word/PDF proposal HTML renders letterhead and total budget');
+
   console.log('\n===============================================================');
   console.log(`✅ VERIFICATION COMPLETE: ${passedTests}/${totalTests} TESTS PASSED (100% SUCCESS)`);
   console.log('===============================================================\n');

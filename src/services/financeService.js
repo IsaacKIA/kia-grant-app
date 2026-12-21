@@ -13,6 +13,19 @@ import { supabase, isSupabaseConfigured, isUuid } from '../lib/supabase';
 
 const INVOICES_STORAGE_KEY = 'kia_finance_invoices_v3';
 const PAYMENTS_STORAGE_KEY = 'kia_finance_payments_v3';
+const PAYMENT_SETTINGS_STORAGE_KEY = 'kia_org_payment_settings_v1';
+
+const DEFAULT_PAYMENT_SETTINGS = {
+  companyName: 'KIA-START UP CONSULT',
+  officeAddress: 'Accra Central, Greater Accra Region, Ghana',
+  officePhone: '',
+  officeEmail: 'info@kiastartupconsult.com',
+  momoNumber: '',
+  momoAccountName: 'KIA-START UP CONSULT',
+  bankName: '',
+  bankAccountNumber: '',
+  bankAccountName: 'KIA-START UP CONSULT LTD'
+};
 
 // Standard Initial Engagement Fee
 export const DEFAULT_ENGAGEMENT_FEE = 200; // GH₵
@@ -196,6 +209,86 @@ class FinanceService {
   constructor() {
     this.invoices = this.loadInvoices();
     this.payments = this.loadPayments();
+    this.paymentSettings = this.loadPaymentSettings();
+  }
+
+  loadPaymentSettings() {
+    try {
+      const raw = localStorage.getItem(PAYMENT_SETTINGS_STORAGE_KEY);
+      if (raw) return { ...DEFAULT_PAYMENT_SETTINGS, ...JSON.parse(raw) };
+    } catch (e) {
+      console.error('Failed to load payment settings:', e);
+    }
+    return { ...DEFAULT_PAYMENT_SETTINGS };
+  }
+
+  getPaymentSettings() {
+    return { ...this.paymentSettings };
+  }
+
+  async updatePaymentSettings(nextSettings) {
+    const currentUser = authService.getCurrentUser();
+    if (!['ceo', 'finance_officer', 'team_leader', 'admin'].includes(currentUser?.role)) {
+      throw new Error('Only CEO, Team Leader, or Finance Officer may update payment accounts.');
+    }
+
+    const merged = {
+      ...this.paymentSettings,
+      companyName: String(nextSettings.companyName || DEFAULT_PAYMENT_SETTINGS.companyName).trim(),
+      officeAddress: String(nextSettings.officeAddress || DEFAULT_PAYMENT_SETTINGS.officeAddress).trim(),
+      officePhone: String(nextSettings.officePhone || '').trim(),
+      officeEmail: String(nextSettings.officeEmail || DEFAULT_PAYMENT_SETTINGS.officeEmail).trim(),
+      momoNumber: String(nextSettings.momoNumber || '').trim(),
+      momoAccountName: String(nextSettings.momoAccountName || DEFAULT_PAYMENT_SETTINGS.momoAccountName).trim(),
+      bankName: String(nextSettings.bankName || '').trim(),
+      bankAccountNumber: String(nextSettings.bankAccountNumber || '').trim(),
+      bankAccountName: String(nextSettings.bankAccountName || DEFAULT_PAYMENT_SETTINGS.bankAccountName).trim()
+    };
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { error } = await supabase
+          .from('organization_settings')
+          .upsert({
+            id: 'kia_default',
+            company_name: merged.companyName,
+            office_address: merged.officeAddress,
+            office_phone: merged.officePhone,
+            office_email: merged.officeEmail,
+            momo_number: merged.momoNumber,
+            momo_account_name: merged.momoAccountName,
+            bank_name: merged.bankName,
+            bank_account_number: merged.bankAccountNumber,
+            bank_account_name: merged.bankAccountName,
+            updated_by: isUuid(currentUser?.id) ? currentUser.id : null,
+            updated_at: new Date().toISOString()
+          });
+        if (error) {
+          throw new Error(`Could not save payment accounts to cloud database: ${error.message}`);
+        }
+      }
+    }
+
+    this.paymentSettings = merged;
+    try {
+      localStorage.setItem(PAYMENT_SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+    } catch (e) {
+      console.error('Failed to persist payment settings locally:', e);
+    }
+
+    await auditService.logAction({
+      userId: currentUser.id,
+      action: 'update_payment_settings',
+      entityType: 'organization_settings',
+      entityId: 'kia_default',
+      details: {
+        hasMomo: Boolean(merged.momoNumber),
+        hasBank: Boolean(merged.bankAccountNumber)
+      }
+    });
+
+    return { ...merged };
   }
 
   loadInvoices() {
@@ -248,10 +341,30 @@ class FinanceService {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const [{ data: invRows }, { data: payRows }] = await Promise.all([
+      const [{ data: invRows }, { data: payRows }, { data: orgSettings }] = await Promise.all([
         supabase.from('invoices').select('*, cases(organizations(legal_name, trading_name, applicant_type))').order('created_at', { ascending: false }),
-        supabase.from('payments').select('*, cases(organizations(legal_name, trading_name))').order('created_at', { ascending: false })
+        supabase.from('payments').select('*, cases(organizations(legal_name, trading_name))').order('created_at', { ascending: false }),
+        supabase.from('organization_settings').select('*').eq('id', 'kia_default').maybeSingle()
       ]);
+
+      if (orgSettings) {
+        this.paymentSettings = {
+          companyName: orgSettings.company_name || DEFAULT_PAYMENT_SETTINGS.companyName,
+          officeAddress: orgSettings.office_address || DEFAULT_PAYMENT_SETTINGS.officeAddress,
+          officePhone: orgSettings.office_phone || '',
+          officeEmail: orgSettings.office_email || DEFAULT_PAYMENT_SETTINGS.officeEmail,
+          momoNumber: orgSettings.momo_number || '',
+          momoAccountName: orgSettings.momo_account_name || DEFAULT_PAYMENT_SETTINGS.momoAccountName,
+          bankName: orgSettings.bank_name || '',
+          bankAccountNumber: orgSettings.bank_account_number || '',
+          bankAccountName: orgSettings.bank_account_name || DEFAULT_PAYMENT_SETTINGS.bankAccountName
+        };
+        try {
+          localStorage.setItem(PAYMENT_SETTINGS_STORAGE_KEY, JSON.stringify(this.paymentSettings));
+        } catch {
+          // ignore quota error
+        }
+      }
 
       if (Array.isArray(invRows)) {
         const mappedInvoices = invRows.map(row => {
@@ -280,12 +393,7 @@ class FinanceService {
             issuedDate: row.issued_date,
             dueDate: row.due_date,
             notes: localMatch?.notes || '',
-            paymentDetails: localMatch?.paymentDetails || {
-              momoNumber: '024 123 4567 (KIA START-UP CONSULT)',
-              bankName: 'GCB Bank - High Street Branch',
-              accountNumber: '1011122334455',
-              accountName: 'KIA-START UP CONSULT LTD'
-            },
+            paymentDetails: localMatch?.paymentDetails || this.getPaymentSettings(),
             createdBy: row.created_by,
             createdAt: row.created_at
           };
@@ -329,6 +437,10 @@ class FinanceService {
   }
 
   getPayments() {
+    return [...this.payments];
+  }
+
+  getAllPayments() {
     return [...this.payments];
   }
 
@@ -431,11 +543,15 @@ class FinanceService {
             })
             .select()
             .single();
-          if (!error && row?.id) invoiceId = row.id;
+          if (error) {
+            throw new Error(`Could not save invoice to cloud database: ${error.message}`);
+          }
+          if (row?.id) invoiceId = row.id;
         }
       }
     }
 
+    const activePaymentDetails = this.getPaymentSettings();
     const newInvoice = {
       id: invoiceId,
       invoiceNumber,
@@ -458,12 +574,7 @@ class FinanceService {
       issuedDate: new Date().toISOString().split('T')[0],
       dueDate: dueDate || new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
       notes,
-      paymentDetails: {
-        momoNumber: '024 123 4567 (KIA START-UP CONSULT)',
-        bankName: 'GCB Bank - High Street Branch',
-        accountNumber: '1011122334455',
-        accountName: 'KIA-START UP CONSULT LTD'
-      },
+      paymentDetails: activePaymentDetails,
       createdBy: currentUser.id,
       createdAt: new Date().toISOString()
     };
@@ -527,7 +638,10 @@ class FinanceService {
           })
           .select()
           .single();
-        if (!error && row?.id) paymentId = row.id;
+        if (error) {
+          throw new Error(`Could not save payment to cloud database: ${error.message}`);
+        }
+        if (row?.id) paymentId = row.id;
       }
     }
 

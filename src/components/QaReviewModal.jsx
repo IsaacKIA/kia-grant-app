@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, Mail } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
+import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
 export default function QaReviewModal({ application, onClose, onReviewed }) {
   const [decision, setDecision] = useState('approved'); // 'approved' or 'revisions_required'
   const [feedbackNotes, setFeedbackNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [approvedComms, setApprovedComms] = useState(null);
 
   if (!application) return null;
 
@@ -30,7 +32,18 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
       setIsSubmitting(false);
       toast.success(decision === 'approved' ? 'QA gate approved for submission.' : 'Returned to officer for revisions.');
       onReviewed();
-      onClose();
+      if (decision === 'approved') {
+        setApprovedComms(
+          buildMilestoneClientUpdate({
+            milestone: 'qa_passed',
+            caseId: application.caseId,
+            clientName: application.clientName,
+            grantTitle: application.grantTitle
+          })
+        );
+      } else {
+        onClose();
+      }
     } catch (err) {
       setIsSubmitting(false);
       toast.error(err.message);
@@ -57,6 +70,52 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
           </button>
         </div>
 
+        {approvedComms ? (
+          <div className="p-6 space-y-4 text-xs">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Internal QA Gate Cleared for Submission</span>
+              </div>
+              <p className="text-[11px] text-emerald-900">
+                Notify <strong>{approvedComms.clientName}</strong> that their proposal passed Senior QA and is being lodged with the funder:
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {approvedComms.whatsappHref && (
+                <a
+                  href={approvedComms.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>WhatsApp QA Update</span>
+                </a>
+              )}
+              {approvedComms.mailtoHref && (
+                <a
+                  href={approvedComms.mailtoHref}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email Client</span>
+                </a>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* Summary Box */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
@@ -165,6 +224,7 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
             </>
           )}
         </form>
+        )}
       </div>
     </div>
   );

@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { 
-  DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard 
+  DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard, Settings2, MessageSquare, Mail 
 } from 'lucide-react';
 import { financeService, DEFAULT_ENGAGEMENT_FEE, DEFAULT_SUCCESS_FEE_PERCENTAGE } from '../services/financeService';
 import { authService } from '../services/authService';
 import { crmService } from '../services/crmService';
+import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 import KiaLogo from './ui/KiaLogo';
 
 export default function FinanceDeskView() {
   const [invoices, setInvoices] = useState(() => financeService.getInvoices());
   const [payments, setPayments] = useState(() => financeService.getPayments());
+  const [paymentSettings, setPaymentSettings] = useState(() => financeService.getPaymentSettings());
   const [cases] = useState(() => crmService.getCases());
   const [activeTab, setActiveTab] = useState('invoices'); // 'invoices', 'payments', 'overview'
   const [search, setSearch] = useState('');
@@ -18,9 +20,13 @@ export default function FinanceDeskView() {
   // Modals
   const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
   const [isRecordingPayment, setIsRecordingPayment] = useState(false);
+  const [isEditingPaymentSettings, setIsEditingPaymentSettings] = useState(false);
+  const [settingsForm, setSettingsForm] = useState(() => financeService.getPaymentSettings());
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [selectedInvoiceForPrint, setSelectedInvoiceForPrint] = useState(null);
   const [verifyingPayment, setVerifyingPayment] = useState(null);
   const [verificationNotes, setVerificationNotes] = useState('');
+  const [lastVerifiedUpdate, setLastVerifiedUpdate] = useState(null);
 
   // New Invoice Form
   const [invCaseId, setInvCaseId] = useState(cases[0]?.id || '');
@@ -114,9 +120,21 @@ export default function FinanceDeskView() {
     if (!verifyingPayment) return;
 
     try {
-      await financeService.verifyPayment(verifyingPayment.id, {
+      const verifiedObj = verifyingPayment;
+      await financeService.verifyPayment(verifiedObj.id, {
         verificationNotes: verificationNotes.trim()
       });
+
+      const inv = invoices.find(i => i.id === verifiedObj.invoiceId);
+      setLastVerifiedUpdate(
+        buildMilestoneClientUpdate({
+          milestone: 'payment_verified',
+          caseId: verifiedObj.caseId,
+          clientName: verifiedObj.clientName,
+          invoiceNumber: inv?.invoiceNumber || '',
+          amountLabel: `GH₵ ${Number(verifiedObj.amount || 0).toLocaleString()}`
+        })
+      );
 
       setVerifyingPayment(null);
       setVerificationNotes('');
@@ -124,6 +142,21 @@ export default function FinanceDeskView() {
       toast.success('Payment reconciled and verified.');
     } catch (err) {
       toast.error(err.message);
+    }
+  };
+
+  const handleSavePaymentSettings = async (e) => {
+    e.preventDefault();
+    setIsSavingSettings(true);
+    try {
+      const saved = await financeService.updatePaymentSettings(settingsForm);
+      setPaymentSettings(saved);
+      setIsEditingPaymentSettings(false);
+      toast.success('Official KIA payment accounts updated for all invoices.');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setIsSavingSettings(false);
     }
   };
 
@@ -144,7 +177,21 @@ export default function FinanceDeskView() {
           Onboarding fees (<strong className="tabular-nums text-slate-700">GH₵ {DEFAULT_ENGAGEMENT_FEE}</strong>) &amp; success fees (<strong className="tabular-nums text-slate-700">{DEFAULT_SUCCESS_FEE_PERCENTAGE}%</strong>) with Finance separation of duties
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {canVerify && (
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsForm(financeService.getPaymentSettings());
+                setIsEditingPaymentSettings(true);
+              }}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-medium rounded-lg text-xs shadow-2xs transition"
+            >
+              <Settings2 className="w-3.5 h-3.5 text-slate-500" />
+              <span>Payment Accounts</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setIsRecordingPayment(true)}
@@ -164,6 +211,48 @@ export default function FinanceDeskView() {
           </button>
         </div>
       </div>
+
+      {/* Post-Verification 1-Click Client Confirmation Banner */}
+      {lastVerifiedUpdate && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-emerald-900">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              <strong>Payment Verified for {lastVerifiedUpdate.clientName}.</strong> Send an instant payment confirmation &amp; portal update:
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {lastVerifiedUpdate.whatsappHref && (
+              <a
+                href={lastVerifiedUpdate.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp Receipt</span>
+              </a>
+            )}
+            {lastVerifiedUpdate.mailtoHref && (
+              <a
+                href={lastVerifiedUpdate.mailtoHref}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[11px] transition"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Email Receipt</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => setLastVerifiedUpdate(null)}
+              className="p-1 text-emerald-700 hover:text-emerald-950 rounded"
+              aria-label="Dismiss banner"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Financial Overview Metrics Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -726,13 +815,46 @@ export default function FinanceDeskView() {
       )}
 
       {/* MODAL 4: VIEW / PRINT OFFICIAL INVOICE */}
-      {selectedInvoiceForPrint && (
+      {selectedInvoiceForPrint && (() => {
+        const liveDetails = paymentSettings;
+        const invoiceComms = buildMilestoneClientUpdate({
+          milestone: 'invoice_issued',
+          caseId: selectedInvoiceForPrint.caseId,
+          clientName: selectedInvoiceForPrint.clientName,
+          invoiceNumber: selectedInvoiceForPrint.invoiceNumber,
+          amountLabel: `GH₵ ${Number(selectedInvoiceForPrint.totalAmount || 0).toLocaleString()}`,
+          paymentDetails: liveDetails
+        });
+        const hasMomo = Boolean(liveDetails.momoNumber);
+        const hasBank = Boolean(liveDetails.bankName && liveDetails.bankAccountNumber);
+
+        return (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 my-8">
             {/* Action Bar */}
-            <div className="flex justify-between items-center pb-4 border-b border-slate-200 no-print">
+            <div className="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-200 no-print">
               <span className="font-bold text-slate-900 text-sm">Official Commercial Invoice</span>
-              <div className="flex items-center space-x-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {invoiceComms.whatsappHref && (
+                  <a
+                    href={invoiceComms.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1.5 bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-700 transition"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>WhatsApp Client</span>
+                  </a>
+                )}
+                {invoiceComms.mailtoHref && (
+                  <a
+                    href={invoiceComms.mailtoHref}
+                    className="inline-flex items-center space-x-1.5 bg-white text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-50 transition"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Email Client</span>
+                  </a>
+                )}
                 <button
                   onClick={() => window.print()}
                   className="flex items-center space-x-1.5 bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800 transition"
@@ -756,8 +878,8 @@ export default function FinanceDeskView() {
                 <div className="space-y-2">
                   <KiaLogo size="md" />
                   <p className="text-xs text-slate-500">
-                    Accra Central, Greater Accra Region, Ghana<br />
-                    Tel: +233 24 411 2233 &middot; Email: info@kiastartupconsult.com
+                    {liveDetails.officeAddress || 'Accra Central, Greater Accra Region, Ghana'}<br />
+                    {liveDetails.officePhone ? `Tel: ${liveDetails.officePhone} · ` : ''}Email: {liveDetails.officeEmail || 'info@kiastartupconsult.com'}
                   </p>
                 </div>
 
@@ -814,25 +936,168 @@ export default function FinanceDeskView() {
 
               {/* Payment Details */}
               <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-200 text-xs">
-                <span className="font-bold text-amber-900 block mb-1">Official Payment Instructions:</span>
-                <div className="grid grid-cols-2 gap-2 text-slate-700">
-                  <div>
-                    <strong>MTN Mobile Money:</strong><br />
-                    {selectedInvoiceForPrint.paymentDetails.momoNumber}
+                <span className="font-bold text-amber-900 block mb-1.5">Official Payment Instructions:</span>
+                {hasMomo || hasBank ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-700">
+                    {hasMomo && (
+                      <div>
+                        <strong>MTN Mobile Money:</strong><br />
+                        {liveDetails.momoNumber}<br />
+                        <span className="text-[11px] text-slate-500">Name: {liveDetails.momoAccountName}</span>
+                      </div>
+                    )}
+                    {hasBank && (
+                      <div>
+                        <strong>Bank Account:</strong><br />
+                        {liveDetails.bankName}<br />
+                        A/C: {liveDetails.bankAccountNumber}<br />
+                        <span className="text-[11px] text-slate-500">Name: {liveDetails.bankAccountName}</span>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <strong>Bank Account:</strong><br />
-                    {selectedInvoiceForPrint.paymentDetails.bankName}<br />
-                    A/C: {selectedInvoiceForPrint.paymentDetails.accountNumber}
-                  </div>
-                </div>
+                ) : (
+                  <p className="text-amber-800 text-[11px]">
+                    Official MoMo &amp; Bank details have not been configured yet. Click <strong>Payment Accounts</strong> in Finance Desk to enter KIA&apos;s verified settlement accounts before sending this invoice.
+                  </p>
+                )}
               </div>
 
               {/* Footer */}
               <div className="text-center text-[10px] text-slate-400 pt-4 border-t border-slate-100">
-                Thank you for your business with KIA-START UP CONSULT. Confidential & Legally Binding.
+                Thank you for your business with KIA-START UP CONSULT. Confidential &amp; Legally Binding.
               </div>
             </div>
+          </div>
+        </div>
+        );
+      })()}
+
+      {/* MODAL 5: CONFIGURE OFFICIAL KIA PAYMENT ACCOUNTS */}
+      {isEditingPaymentSettings && (
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Official KIA Payment Accounts</h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Printed automatically on every client invoice and WhatsApp/Email payment notice
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditingPaymentSettings(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePaymentSettings} className="p-6 space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">MTN MoMo Number</label>
+                  <input
+                    type="text"
+                    value={settingsForm.momoNumber}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, momoNumber: e.target.value }))}
+                    placeholder="e.g. 024 XXX XXXX"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">MoMo Registered Name</label>
+                  <input
+                    type="text"
+                    value={settingsForm.momoAccountName}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, momoAccountName: e.target.value }))}
+                    placeholder="KIA-START UP CONSULT"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Bank &amp; Branch Name</label>
+                  <input
+                    type="text"
+                    value={settingsForm.bankName}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, bankName: e.target.value }))}
+                    placeholder="e.g. GCB Bank — Accra High Street"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Bank Account Number</label>
+                  <input
+                    type="text"
+                    value={settingsForm.bankAccountNumber}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, bankAccountNumber: e.target.value }))}
+                    placeholder="e.g. 1011XXXXXXXXX"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Bank Account Name</label>
+                <input
+                  type="text"
+                  value={settingsForm.bankAccountName}
+                  onChange={(e) => setSettingsForm(prev => ({ ...prev, bankAccountName: e.target.value }))}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Office Telephone</label>
+                  <input
+                    type="text"
+                    value={settingsForm.officePhone}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, officePhone: e.target.value }))}
+                    placeholder="+233 XX XXX XXXX"
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Office Email</label>
+                  <input
+                    type="email"
+                    value={settingsForm.officeEmail}
+                    onChange={(e) => setSettingsForm(prev => ({ ...prev, officeEmail: e.target.value }))}
+                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Office Address</label>
+                <input
+                  type="text"
+                  value={settingsForm.officeAddress}
+                  onChange={(e) => setSettingsForm(prev => ({ ...prev, officeAddress: e.target.value }))}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingPaymentSettings(false)}
+                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingSettings}
+                  className="px-4 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-xs disabled:opacity-50 transition"
+                >
+                  {isSavingSettings ? 'Saving...' : 'Save Payment Accounts'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

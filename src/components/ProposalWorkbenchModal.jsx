@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
   X, FileText, Calculator, CheckCircle2, Plus, Trash2,
-  ShieldCheck, Save, AlertTriangle, Sparkles
+  ShieldCheck, Save, AlertTriangle, Sparkles, Download, Printer, Wand2
 } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { grantService } from '../services/grantService';
 import { documentService } from '../services/documentService';
+import { authService } from '../services/authService';
+import {
+  downloadProposalAsWord,
+  openProposalPrintPdf,
+  generateStructuredDraftOutline
+} from '../utils/proposalExport';
 import { toast } from './ToastProvider';
 
 const NARRATIVE_SECTIONS = [
@@ -133,6 +139,53 @@ export default function ProposalWorkbenchModal({ application, onClose, onSaved }
     setBudgetItems(prev => (prev.length > 1 ? prev.filter(r => r.id !== id) : prev));
   };
 
+  const handleAutoFillOutline = () => {
+    const generated = generateStructuredDraftOutline({
+      application,
+      grant,
+      totalBudget,
+      currencySymbol
+    });
+    setDraft(prev => ({
+      executiveSummary: prev.executiveSummary?.trim() ? prev.executiveSummary : generated.executiveSummary,
+      problemContext: prev.problemContext?.trim() ? prev.problemContext : generated.problemContext,
+      implementationPlan: prev.implementationPlan?.trim() ? prev.implementationPlan : generated.implementationPlan,
+      impactSustainability: prev.impactSustainability?.trim() ? prev.impactSustainability : generated.impactSustainability
+    }));
+    toast.success('Structured grant outline populated into empty sections.');
+  };
+
+  const handleExportWord = () => {
+    const currentUser = authService.getCurrentUser();
+    downloadProposalAsWord({
+      application,
+      grant,
+      draft,
+      budgetItems,
+      caseDocs,
+      currencySymbol,
+      officerName: currentUser?.fullName || 'KIA Grant Advisory Team'
+    });
+    toast.success('Branded Word (.doc) proposal downloaded.');
+  };
+
+  const handleExportPdf = () => {
+    try {
+      const currentUser = authService.getCurrentUser();
+      openProposalPrintPdf({
+        application,
+        grant,
+        draft,
+        budgetItems,
+        caseDocs,
+        currencySymbol,
+        officerName: currentUser?.fullName || 'KIA Grant Advisory Team'
+      });
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const handleSave = async (submitToQa = false) => {
     if (submitToQa && completedSections < 2) {
       toast.warning('Complete at least 2 narrative sections (15+ words each) before submitting to Internal QA.');
@@ -254,15 +307,29 @@ export default function ProposalWorkbenchModal({ application, onClose, onSaved }
         <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
           {activeTab === 'narrative' && (
             <div className="space-y-5">
-              {grant && (
-                <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-2.5 text-[11px] text-amber-950">
+              <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-amber-950">
+                <div className="flex items-start gap-2.5">
                   <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="font-semibold">Funder Alignment Guide ({grant.fundingOrganization}):</strong>{' '}
-                    {grant.donorFocus} &middot; Range: {currencySymbol} {grant.minFundingAmount.toLocaleString()} – {grant.maxFundingAmount.toLocaleString()}.
+                    {grant ? (
+                      <>
+                        <strong className="font-semibold">Funder Alignment Guide ({grant.fundingOrganization}):</strong>{' '}
+                        {grant.donorFocus} &middot; Range: {currencySymbol} {grant.minFundingAmount.toLocaleString()} – {grant.maxFundingAmount.toLocaleString()}.
+                      </>
+                    ) : (
+                      <span>Use the structured outline starter to scaffold empty narrative sections aligned with donor scoring rubrics.</span>
+                    )}
                   </div>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={handleAutoFillOutline}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 font-semibold text-[11px] shrink-0 transition"
+                >
+                  <Wand2 className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Auto-Fill Empty Sections</span>
+                </button>
+              </div>
 
               {NARRATIVE_SECTIONS.map(sec => {
                 const words = countWords(draft[sec.key]);
@@ -460,7 +527,25 @@ export default function ProposalWorkbenchModal({ application, onClose, onSaved }
             Narrative: <strong className="tabular-nums text-slate-800">{completedSections}/4 sections</strong> &middot; Budget:{' '}
             <strong className="tabular-nums text-slate-800">{currencySymbol} {totalBudget.toLocaleString()}</strong>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportWord}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition"
+              title="Download formatted Microsoft Word proposal package"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <span>Export Word</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition"
+              title="Open print-ready executive proposal PDF"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-500" />
+              <span>Export PDF</span>
+            </button>
             <button
               type="button"
               disabled={isSaving}

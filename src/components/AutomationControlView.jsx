@@ -1,18 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
-  Zap, Clock, ShieldAlert, CheckCircle2, 
-  Play, RefreshCw, ArrowRight, FileText, Send 
+  Clock, ShieldAlert, CheckCircle2, 
+  Play, RefreshCw, Send, Sun, Copy, Mail, MessageSquare
 } from 'lucide-react';
 import { automationService, AUTOMATION_POLICIES } from '../services/automationService';
 import { toast } from './ToastProvider';
 
-export default function AutomationControlView({ onNavigateCase }) {
+export default function AutomationControlView() {
   const [logs, setLogs] = useState(() => automationService.getLogs());
   const [isRunning, setIsRunning] = useState(false);
   const [isSendingReminders, setIsSendingReminders] = useState(false);
+  const [isSendingDigest, setIsSendingDigest] = useState(false);
   const [lastAuditResult, setLastAuditResult] = useState(null);
   const [lastReminderSummary, setLastReminderSummary] = useState(null);
+  const [lastDigestResult, setLastDigestResult] = useState(null);
   const [selectedLogForDetails, setSelectedLogForDetails] = useState(null);
+
+  const liveDigest = useMemo(() => automationService.buildMorningDigest(), [logs]);
+
+  const handleDispatchDigest = async () => {
+    setIsSendingDigest(true);
+    try {
+      const result = await automationService.dispatchMorningDigest();
+      setLastDigestResult(result);
+      setLogs(automationService.getLogs());
+      if (result.deliveryStatus === 'sent') {
+        toast.success('Morning Operations Brief emailed to leadership.');
+      } else {
+        toast.info('Morning Brief generated. Use Copy, Email, or WhatsApp below to share immediately.');
+      }
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setIsSendingDigest(false);
+    }
+  };
+
+  const handleCopyDigest = async () => {
+    try {
+      await navigator.clipboard.writeText(liveDigest.plainText);
+      toast.success('Morning Operations Brief copied to clipboard.');
+    } catch {
+      toast.error('Unable to access clipboard.');
+    }
+  };
 
   const handleRunAudit = async () => {
     setIsRunning(true);
@@ -53,6 +84,16 @@ export default function AutomationControlView({ onNavigateCase }) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={handleDispatchDigest}
+            disabled={isSendingDigest}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-medium rounded-lg text-xs shadow-2xs transition disabled:opacity-50"
+          >
+            <Sun className="w-3.5 h-3.5 text-[#E5A00D]" />
+            <span>{isSendingDigest ? 'Sending Brief...' : 'Send Morning Brief'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleSendReminders}
             disabled={isSendingReminders}
             className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-medium rounded-lg text-xs shadow-2xs transition disabled:opacity-50"
@@ -80,6 +121,88 @@ export default function AutomationControlView({ onNavigateCase }) {
             )}
           </button>
         </div>
+      </div>
+
+      {/* Live 07:30 GMT Morning Operations Brief Card */}
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center">
+              <Sun className="w-4 h-4 text-[#E5A00D]" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Daily Morning Operations Brief (07:30 GMT Schedule)
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Zero-lapse snapshot for CEO &amp; Team Leader &middot; {liveDigest.dateLabel}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyDigest}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition"
+            >
+              <Copy className="w-3 h-3" />
+              <span>Copy Brief</span>
+            </button>
+            <a
+              href={`mailto:info@kiastartupconsult.com?subject=${encodeURIComponent(`KIA Morning Operations Brief — ${liveDigest.dateLabel}`)}&body=${encodeURIComponent(liveDigest.plainText)}`}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition"
+            >
+              <Mail className="w-3 h-3" />
+              <span>Email Brief</span>
+            </a>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(liveDigest.plainText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-medium text-white transition"
+            >
+              <MessageSquare className="w-3 h-3" />
+              <span>Share to Team WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+          <div className={`p-3 rounded-lg border ${liveDigest.summary.urgentDeadlinesCount > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200/80'}`}>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Deadlines (&le;14d)</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.urgentDeadlinesCount}</span>
+          </div>
+          <div className={`p-3 rounded-lg border ${liveDigest.summary.stalledCasesCount > 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200/80'}`}>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Stalled (&ge;7d)</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.stalledCasesCount}</span>
+          </div>
+          <div className="p-3 rounded-lg border bg-slate-50 border-slate-200/80">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Docs in QA</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.pendingReviewDocsCount}</span>
+          </div>
+          <div className="p-3 rounded-lg border bg-slate-50 border-slate-200/80">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Overdue Tasks</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.overdueTasksCount}</span>
+          </div>
+          <div className="p-3 rounded-lg border bg-slate-50 border-slate-200/80">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Pending Fees</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.pendingPaymentsCount}</span>
+          </div>
+          <div className="p-3 rounded-lg border bg-slate-50 border-slate-200/80">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">Grant Links Check</span>
+            <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{liveDigest.summary.staleGrantsCount}</span>
+          </div>
+        </div>
+
+        {lastDigestResult && (
+          <div className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 flex items-center justify-between">
+            <span>
+              Last brief generated at <strong className="font-mono text-slate-800">{new Date(lastDigestResult.generatedAt).toLocaleTimeString()}</strong> ({lastDigestResult.mode.replace(/_/g, ' ')})
+            </span>
+            <span className="text-emerald-700 font-semibold uppercase">{lastDigestResult.deliveryStatus.replace(/_/g, ' ')}</span>
+          </div>
+        )}
       </div>
 
       {lastReminderSummary && (
@@ -196,12 +319,12 @@ export default function AutomationControlView({ onNavigateCase }) {
           )}
 
           {lastAuditResult.deadlineAlerts.length > 0 && (
-            <div className="bg-amber-900/30 border border-amber-700/50 rounded-xl p-3 text-xs space-y-1">
-              <span className="font-bold text-amber-300 flex items-center space-x-1.5">
-                <Clock className="w-4 h-4 text-amber-400" />
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs space-y-1">
+              <span className="font-semibold text-amber-900 flex items-center space-x-1.5">
+                <Clock className="w-4 h-4 text-amber-600" />
                 <span>Approaching Submission Deadlines:</span>
               </span>
-              <ul className="list-disc list-inside text-amber-200 text-[11px] space-y-0.5 mt-1">
+              <ul className="list-disc list-inside text-amber-800 text-[11px] space-y-0.5 mt-1">
                 {lastAuditResult.deadlineAlerts.map((d, i) => (
                   <li key={i}>
                     <strong>{d.clientName}</strong> targeting <em>{d.grantTitle}</em>: {d.daysUntilDeadline} days remaining (Closes {d.closingDate}).

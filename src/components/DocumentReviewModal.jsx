@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
+import { X, CheckCircle2, FileText, Download, ExternalLink, Loader2, MessageSquare, Mail } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { authService } from '../services/authService';
+import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
 export default function DocumentReviewModal({ requirement, onClose, onReviewed }) {
@@ -10,6 +11,7 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(() => Boolean(requirement?.uploadedFile?.storagePath));
+  const [completedUpdate, setCompletedUpdate] = useState(null);
 
   const file = requirement?.uploadedFile || null;
 
@@ -53,7 +55,15 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
       setIsSubmitting(false);
       toast.success(`"${requirement.documentName}" marked as verified.`);
       onReviewed();
-      onClose();
+      setCompletedUpdate({
+        type: 'verified',
+        comms: buildMilestoneClientUpdate({
+          milestone: 'document_verified',
+          caseId: requirement.caseId,
+          clientName: requirement.clientName,
+          documentName: requirement.documentName
+        })
+      });
     } catch (err) {
       setIsSubmitting(false);
       toast.error(err.message);
@@ -72,7 +82,16 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
       setIsSubmitting(false);
       toast.info(`Correction requested for "${requirement.documentName}".`);
       onReviewed();
-      onClose();
+      setCompletedUpdate({
+        type: 'rejected',
+        comms: buildMilestoneClientUpdate({
+          milestone: 'document_rejected',
+          caseId: requirement.caseId,
+          clientName: requirement.clientName,
+          documentName: requirement.documentName,
+          rejectionReason: rejectionReason.trim()
+        })
+      });
     } catch (err) {
       setIsSubmitting(false);
       toast.error(err.message);
@@ -206,8 +225,54 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
               </div>
             </div>
 
-            {/* Decision Form */}
-            {isRejecting ? (
+            {/* Decision Form or Post-Decision Client Notification */}
+            {completedUpdate ? (
+              <div className="space-y-3 pt-4 border-t border-slate-200">
+                <div className={`p-3.5 rounded-xl border ${
+                  completedUpdate.type === 'verified'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-amber-50 border-amber-200 text-amber-950'
+                }`}>
+                  <p className="font-semibold text-xs">
+                    {completedUpdate.type === 'verified'
+                      ? 'Document Verified — Notify Client?'
+                      : 'Correction Logged — Send Re-upload Link to Client?'}
+                  </p>
+                  <p className="text-[11px] opacity-85 mt-0.5">
+                    Proactively updating {completedUpdate.comms.clientName} eliminates follow-up delays.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {completedUpdate.comms.whatsappHref && (
+                    <a
+                      href={completedUpdate.comms.whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>Send WhatsApp Update</span>
+                    </a>
+                  )}
+                  {completedUpdate.comms.mailtoHref && (
+                    <a
+                      href={completedUpdate.comms.mailtoHref}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send Email</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="ml-auto px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : isRejecting ? (
               <form onSubmit={handleReject} className="space-y-3 pt-4 border-t border-slate-200">
                 <label htmlFor="doc-reject-reason" className="font-semibold text-rose-800 block text-xs">
                   Correction Required *

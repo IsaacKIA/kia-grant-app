@@ -14,6 +14,7 @@ import { documentService } from './documentService';
 import { taskService } from './taskService';
 import { auditService } from './auditService';
 import { grantService } from './grantService';
+import { financeService } from './financeService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const AUTOMATION_LOGS_STORAGE_KEY = 'kia_automation_logs_v2';
@@ -53,6 +54,13 @@ export const AUTOMATION_POLICIES = [
     frequency: 'Hourly',
     description: 'Escalates overdue tasks to Team Leader after 1 business day, and to CEO after 3 business days.',
     action: 'Promotes task escalation level and sends system notification.'
+  },
+  {
+    id: 'pol-06',
+    name: 'Morning Executive Operations Brief',
+    frequency: 'Daily at 07:30 GMT',
+    description: 'Emails CEO & Team Leader a unified summary of approaching deadlines (<=14d), stalled cases, docs awaiting QA, and pending payments.',
+    action: 'Dispatches server-side digest via daily-operations-digest Edge Function.'
   }
 ];
 
@@ -341,6 +349,158 @@ class AutomationService {
     });
 
     return summary;
+  }
+
+  /**
+   * Builds a live executive Morning Operations Brief summarizing every lapse risk
+   * across cases, grant deadlines, document QA queue, overdue tasks, pending payments,
+   * and stale grant links.
+   */
+  buildMorningDigest() {
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const cases = crmService.getCases().filter(c => !['closed', 'archived', 'dormant'].includes(c.status));
+    const apps = applicationService.getApplications().filter(a => !['submitted', 'awarded', 'rejected', 'closed'].includes(a.status));
+    const allDocs = documentService.getAllRequirements ? documentService.getAllRequirements() : [];
+    const tasks = taskService.getAllTasks ? taskService.getAllTasks() : [];
+    const payments = financeService.getAllPayments ? financeService.getAllPayments() : [];
+    const grants = grantService.getGrants ? grantService.getGrants() : [];
+
+    const stalledCases = cases
+      .map(c => {
+        const lastTs = c.lastActivityAt ? new Date(c.lastActivityAt).getTime() : now.getTime();
+        const daysQuiet = Math.floor((now.getTime() - lastTs) / 86400000);
+        return {
+          caseId: c.id,
+          caseNumber: c.caseNumber,
+          clientName: c.tradingName || c.legalName,
+          daysQuiet,
+          severity: daysQuiet >= 14 ? 'CEO Escalation' : 'Warning'
+        };
+      })
+      .filter(c => c.daysQuiet >= 7)
+      .sort((a, b) => b.daysQuiet - a.daysQuiet);
+
+    const urgentDeadlines = apps
+      .filter(a => Boolean(a.funderDeadline))
+      .map(a => {
+        const daysLeft = Math.ceil((new Date(a.funderDeadline).getTime() - now.getTime()) / 86400000);
+        return {
+          applicationId: a.id,
+          applicationNumber: a.applicationNumber,
+          clientName: a.clientName,
+          grantTitle: a.grantTitle,
+          deadline: a.funderDeadline,
+          daysLeft
+        };
+      })
+      .filter(a => a.daysLeft <= 14)
+      .sort((a, b) => a.daysLeft - b.daysLeft);
+
+    const pendingReviewDocs = allDocs
+      .filter(d => d.status === 'under_review')
+      .map(d => ({
+        id: d.id,
+        clientName: d.clientName,
+        documentName: d.documentName
+      }));
+
+    const overdueTasks = tasks.filter(t => !['completed', 'cancelled'].includes(t.status) && t.dueDate && t.dueDate < todayStr);
+    const pendingPayments = payments.filter(p => p.verificationStatus === 'pending_verification');
+
+    const staleGrants = grants.filter(g => {
+      const hasValidUrl = typeof g.officialSourceUrl === 'string' && g.officialSourceUrl.startsWith('https://');
+      const isExpiredFixed = g.status === 'open' && !g.isRolling && g.closingDate && g.closingDate < todayStr;
+      return !hasValidUrl || isExpiredFixed;
+    });
+
+    const dateLabel = now.toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+
+    const plainText = [
+      `KIA-START UP CONSULT — MORNING OPERATIONS BRIEF (${dateLabel})`,
+      '',
+      `• Grant Deadlines (<=14d): ${urgentDeadlines.length}`,
+      `• Stalled Client Cases (>=7d quiet): ${stalledCases.length}`,
+      `• Client Docs Waiting QA: ${pendingReviewDocs.length}`,
+      `• Overdue Staff Tasks: ${overdueTasks.length}`,
+      `• Payments Pending Finance Verification: ${pendingPayments.length}`,
+      `• Grant Catalogue Links/Dates to Check: ${staleGrants.length}`,
+      '',
+      urgentDeadlines.length > 0
+        ? `DEADLINE WATCH:\n${urgentDeadlines.map(d => `- ${d.clientName} (${d.grantTitle}): ${d.daysLeft < 0 ? `${Math.abs(d.daysLeft)}d overdue` : `${d.daysLeft}d left`}, due ${d.deadline}`).join('\n')}`
+        : 'DEADLINE WATCH: All active grant deadlines are safely outside 14 days.',
+      '',
+      stalledCases.length > 0
+        ? `STALLED CASES:\n${stalledCases.map(c => `- ${c.caseNumber} ${c.clientName}: ${c.daysQuiet} days quiet (${c.severity})`).join('\n')}`
+        : 'STALLED CASES: Zero stalled client files today.',
+      '',
+      'Open workspace: https://grantapp.kiastartupconsult.com/'
+    ].join('\n');
+
+    return {
+      generatedAt: now.toISOString(),
+      dateLabel,
+      summary: {
+        urgentDeadlinesCount: urgentDeadlines.length,
+        stalledCasesCount: stalledCases.length,
+        pendingReviewDocsCount: pendingReviewDocs.length,
+        overdueTasksCount: overdueTasks.length,
+        pendingPaymentsCount: pendingPayments.length,
+        staleGrantsCount: staleGrants.length
+      },
+      urgentDeadlines,
+      stalledCases,
+      pendingReviewDocs,
+      staleGrants,
+      plainText
+    };
+  }
+
+  /**
+   * Triggers the Supabase `daily-operations-digest` Edge Function when available,
+   * falling back cleanly to the live local brief summary.
+   */
+  async dispatchMorningDigest() {
+    const localDigest = this.buildMorningDigest();
+    let mode = 'local_preview';
+    let deliveryStatus = 'preview_ready';
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.functions.invoke('daily-operations-digest', {
+          body: { mode: 'manual_digest' }
+        });
+        if (!error && data?.generatedAt) {
+          mode = 'supabase_edge_function';
+          deliveryStatus = data.delivery?.status || 'sent';
+        } else {
+          mode = 'edge_function_pending_deploy';
+        }
+      } catch {
+        mode = 'edge_function_pending_deploy';
+      }
+    }
+
+    const result = {
+      ...localDigest,
+      mode,
+      deliveryStatus
+    };
+
+    const logEntry = {
+      id: `digest-${Date.now()}`,
+      runAt: result.generatedAt,
+      summary: `Morning Operations Brief (${mode}): ${result.summary.urgentDeadlinesCount} deadlines, ${result.summary.stalledCasesCount} stalled cases, ${result.summary.pendingReviewDocsCount} docs awaiting QA.`,
+      details: result.summary
+    };
+    this.saveLogs([logEntry, ...this.logs.slice(0, 49)]);
+
+    return result;
   }
 }
 
