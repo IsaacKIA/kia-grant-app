@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ShieldAlert, AlertTriangle, CheckCircle2, UserCheck, 
-  Search, Filter, ArrowRight, FileText, DollarSign, Database 
+  AlertTriangle, UserCheck, 
+  Search, ArrowRight, DollarSign, Database 
 } from 'lucide-react';
 import { legacyRecoveryService } from '../services/legacyRecoveryService';
 import { STAFF_USERS } from '../services/authService';

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  DollarSign, CheckCircle2, Clock, AlertTriangle, FileText, 
-  Plus, Search, Printer, ShieldCheck, ArrowRight, X, CreditCard, Building 
+  DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard 
 } from 'lucide-react';
 import { financeService, DEFAULT_ENGAGEMENT_FEE, DEFAULT_SUCCESS_FEE_PERCENTAGE } from '../services/financeService';
 import { authService } from '../services/authService';

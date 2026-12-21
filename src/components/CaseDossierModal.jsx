@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  X, Building2, User, Clock, CheckCircle2, DollarSign, Calendar, 
-  FileText, ShieldAlert, ArrowRight, Plus, AlertTriangle, ShieldCheck,
-  Link2, Copy, Check, UploadCloud, Eye
+  X, User, CheckCircle2, Calendar, 
+  ShieldAlert, Plus, AlertTriangle, ShieldCheck,
+  Link2, Copy, Check, Eye
 } from 'lucide-react';
 import { crmService, CASE_STATUS_CONFIG } from '../services/crmService';
 import { taskService } from '../services/taskService';

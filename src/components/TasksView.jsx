@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  CheckCircle2, Clock, AlertTriangle, ShieldAlert, Plus, 
-  User, UserCheck, Calendar, ArrowRight, Filter, Search, CheckSquare 
+  CheckCircle2, AlertTriangle, ShieldAlert, Plus, 
+  User, Calendar, Filter, CheckSquare 
 } from 'lucide-react';
 import { taskService } from '../services/taskService';
 import { authService, STAFF_USERS } from '../services/authService';

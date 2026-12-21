@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Search, Filter, Plus, User, ArrowRight, Clock, AlertTriangle, 
-  CheckCircle2, DollarSign, Calendar, ChevronRight, UserCheck, ShieldAlert 
+  Search, Plus, User, Clock, AlertTriangle, 
+  CheckCircle2, DollarSign, ChevronRight, UserCheck 
 } from 'lucide-react';
 import { crmService, CASE_STATUS_CONFIG } from '../services/crmService';
 import { STAFF_USERS } from '../services/authService';

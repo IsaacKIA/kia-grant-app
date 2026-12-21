@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Send, ShieldCheck, FileCheck, AlertTriangle } from 'lucide-react';
+import { X, Send, FileCheck } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
 import { toast } from './ToastProvider';

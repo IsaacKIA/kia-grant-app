@@ -9,17 +9,15 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
   const [isRejecting, setIsRejecting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [loadingPreview, setLoadingPreview] = useState(() => Boolean(requirement?.uploadedFile?.storagePath));
 
   const file = requirement?.uploadedFile || null;
 
   useEffect(() => {
     let cancelled = false;
     if (!file?.storagePath) {
-      setPreviewUrl(null);
-      return;
+      return () => { cancelled = true; };
     }
-    setLoadingPreview(true);
     documentService
       .getSignedDownloadUrl(file.storagePath)
       .then(url => {

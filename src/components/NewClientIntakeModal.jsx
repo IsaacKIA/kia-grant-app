@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Building2, User, FileText, CheckCircle2, DollarSign, UserCheck, AlertCircle } from 'lucide-react';
+import { X, Building2, FileText, DollarSign, AlertCircle } from 'lucide-react';
 import { crmService } from '../services/crmService';
 import { documentService } from '../services/documentService';
 import { STAFF_USERS } from '../services/authService';

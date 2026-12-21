@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  FileText, CheckCircle2, AlertTriangle, Clock, UploadCloud, 
-  Search, Filter, Link2, Copy, Check, ShieldCheck, Eye, ArrowRight 
+  CheckCircle2, Clock, Search, Link2, Copy, Check, Eye 
 } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { crmService } from '../services/crmService';

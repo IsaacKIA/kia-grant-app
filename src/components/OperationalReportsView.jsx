@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  FileText, Calendar, Printer, TrendingUp, CheckCircle2, 
-  AlertTriangle, Users, DollarSign, Award, Clock 
+  FileText, Printer, CheckCircle2, 
+  Users, Award 
 } from 'lucide-react';
 import { crmService } from '../services/crmService';
 import { applicationService } from '../services/applicationService';

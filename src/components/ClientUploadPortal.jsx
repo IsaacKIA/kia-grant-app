@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   UploadCloud, FileText, CheckCircle2, AlertTriangle, ShieldCheck, 
-  Clock, Lock, Check, AlertCircle, ArrowLeft, Target 
+  Clock, Lock, Check, ArrowLeft, Target 
 } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { toast } from './ToastProvider';
@@ -23,7 +23,11 @@ const STAGE_LABELS = {
 };
 
 export default function ClientUploadPortal({ token, onExitPortal }) {
-  const [tokenStatus, setTokenStatus] = useState({ valid: false, checking: true });
+  const [tokenStatus, setTokenStatus] = useState(() =>
+    token
+      ? { valid: false, checking: true }
+      : { valid: false, checking: false, error: 'No upload token provided in URL.' }
+  );
   const [requirements, setRequirements] = useState([]);
   const [caseSummary, setCaseSummary] = useState(null);
   const [applications, setApplications] = useState([]);
@@ -34,10 +38,7 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      setTokenStatus({ valid: false, checking: false, error: 'No upload token provided in URL.' });
-      return;
-    }
+    if (!token) return;
     let cancelled = false;
     (async () => {
       const val = await documentService.validateUploadTokenAsync(token);

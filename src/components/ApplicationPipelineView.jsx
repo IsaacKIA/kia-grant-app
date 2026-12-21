@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Search, Clock, CheckCircle2, Plus,
-  AlertTriangle, ShieldCheck, DollarSign, Send, Award, ArrowRight, Eye 
+  Search, Clock, Plus,
+  ShieldCheck, Send, Award, ArrowRight 
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { applicationService, APPLICATION_STAGES } from '../services/applicationService';

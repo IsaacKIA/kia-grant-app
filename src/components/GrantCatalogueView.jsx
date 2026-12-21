@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Target, Search, Filter, ExternalLink, ShieldCheck, Users,
-  Calendar, DollarSign, Award, Clock, Plus, CheckCircle2, AlertTriangle, Upload 
+  Search, ExternalLink, Users,
+  Calendar, Award, Plus, AlertTriangle, Upload 
 } from 'lucide-react';
 import { grantService } from '../services/grantService';
 import { authService } from '../services/authService';

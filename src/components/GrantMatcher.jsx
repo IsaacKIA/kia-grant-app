@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Target, CheckCircle2, AlertTriangle, AlertCircle, 
-  ExternalLink, ArrowRight, ShieldCheck, DollarSign, Clock, Sparkles 
+  CheckCircle2, AlertTriangle, AlertCircle, 
+  ExternalLink, ArrowRight, DollarSign, Sparkles 
 } from 'lucide-react';
 import { matchingService } from '../services/matchingService';
 import { sanitizeExternalUrl } from '../utils/urlSafety';

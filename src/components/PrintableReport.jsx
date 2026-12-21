@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Printer, Compass, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Printer, Compass, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { PILLARS } from '../data/criteria';
 import { readinessService } from '../services/readinessService';
 import { authService } from '../services/authService';

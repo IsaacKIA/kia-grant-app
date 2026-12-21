@@ -184,7 +184,7 @@ async function runAllScenarios() {
       submissionReferenceNumber: '',
       submissionEvidenceUrl: 'https://giz-grants.de'
     });
-  } catch (e) {
+  } catch  {
     rejectedSubmissionWithoutRef = true;
   }
   assert(rejectedSubmissionWithoutRef, 'System blocked marking application submitted without official funder ref number');

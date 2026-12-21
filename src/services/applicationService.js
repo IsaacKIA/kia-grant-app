@@ -1,7 +1,6 @@
 import { auditService } from './auditService';
 import { taskService } from './taskService';
 import { authService, STAFF_USERS } from './authService';
-import { crmService } from './crmService';
 import { grantService } from './grantService';
 import { financeService } from './financeService';
 import { supabase, isSupabaseConfigured, isUuid } from '../lib/supabase';

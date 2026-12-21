@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Zap, Clock, AlertTriangle, ShieldAlert, CheckCircle2, 
-  Play, RefreshCw, Calendar, ArrowRight, ShieldCheck, FileText, Send 
+  Zap, Clock, ShieldAlert, CheckCircle2, 
+  Play, RefreshCw, ArrowRight, FileText, Send 
 } from 'lucide-react';
 import { automationService, AUTOMATION_POLICIES } from '../services/automationService';
 import { toast } from './ToastProvider';

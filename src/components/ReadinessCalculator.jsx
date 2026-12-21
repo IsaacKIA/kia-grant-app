@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Calculator, CheckCircle, AlertCircle, Sparkles, ChevronDown, 
-  ChevronUp, ArrowRight, Download, Save, RefreshCw, Info, ShieldCheck,
-  User, Calendar, FileText
+  CheckCircle, Sparkles, ChevronDown, 
+  ChevronUp, Download, Save, Info, User, Calendar
 } from 'lucide-react';
 import { readinessService } from '../services/readinessService';
 import { authService, STAFF_USERS } from '../services/authService';
-import { crmService } from '../services/crmService';
 
 export default function ReadinessCalculator({ 
   clients, 
