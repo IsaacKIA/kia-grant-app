@@ -108,21 +108,21 @@ export default function NewClientIntakeModal({ isOpen, onClose, onClientRegister
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
         {/* Header */}
-        <div className="bg-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-800">
+        <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
           <div>
-            <h3 className="text-base font-bold text-white flex items-center space-x-2">
-              <Building2 className="w-5 h-5 text-amber-400" />
-              <span>Client Registration & Intake</span>
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center space-x-2">
+              <Building2 className="w-4 h-4 text-[#E5A00D]" />
+              <span>Client Registration &amp; Intake</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Step {step} of 3: {step === 1 ? 'Organization Details' : step === 2 ? 'Founder & Contact' : 'Engagement & Assignment'}
             </p>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white transition">
-            <X className="w-5 h-5" />
+          <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 

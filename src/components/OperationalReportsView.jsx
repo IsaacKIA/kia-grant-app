@@ -7,6 +7,7 @@ import { crmService } from '../services/crmService';
 import { applicationService } from '../services/applicationService';
 import { taskService } from '../services/taskService';
 import { financeService } from '../services/financeService';
+import KiaLogo from './ui/KiaLogo';
 import { documentService } from '../services/documentService';
 
 export default function OperationalReportsView() {
@@ -32,66 +33,52 @@ export default function OperationalReportsView() {
 
   return (
     <div className="space-y-6">
-      {/* Control Banner */}
-      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-        <div>
-          <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
-            <FileText className="w-3.5 h-3.5" />
-            <span>Office Reports</span>
-          </span>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
-            Daily, Weekly & Monthly Reports
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Clear summaries of daily tasks, client progress, grant applications, and confirmed payments.
-          </p>
-        </div>
-
-        <div className="flex items-center space-x-3">
-          <div className="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-50 text-xs font-bold">
-            <button
-              onClick={() => setReportType('daily')}
-              className={`px-3 py-1.5 rounded-lg transition ${reportType === 'daily' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}
-            >
-              Daily Briefing
-            </button>
-            <button
-              onClick={() => setReportType('weekly')}
-              className={`px-3 py-1.5 rounded-lg transition ${reportType === 'weekly' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}
-            >
-              Weekly Digest
-            </button>
-            <button
-              onClick={() => setReportType('monthly')}
-              className={`px-3 py-1.5 rounded-lg transition ${reportType === 'monthly' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}
-            >
-              Monthly Executive
-            </button>
-          </div>
-
+      {/* Compact Report Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div className="inline-flex rounded-lg border border-slate-200/90 p-0.5 bg-white text-xs font-medium shadow-2xs">
           <button
-            onClick={() => window.print()}
-            className="flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition"
+            type="button"
+            onClick={() => setReportType('daily')}
+            className={`px-3 py-1.5 rounded-md transition ${reportType === 'daily' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}
           >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print Report</span>
+            Daily Briefing
+          </button>
+          <button
+            type="button"
+            onClick={() => setReportType('weekly')}
+            className={`px-3 py-1.5 rounded-md transition ${reportType === 'weekly' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            Weekly Digest
+          </button>
+          <button
+            type="button"
+            onClick={() => setReportType('monthly')}
+            className={`px-3 py-1.5 rounded-md transition ${reportType === 'monthly' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            Monthly Executive
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition"
+        >
+          <Printer className="w-3.5 h-3.5 text-[#E5A00D]" />
+          <span>Print Report</span>
+        </button>
       </div>
 
       {/* Printable Report Document Sheet */}
-      <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-2xs space-y-8 max-w-5xl mx-auto print:border-none print:shadow-none print:p-0">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-8 shadow-2xs space-y-8 max-w-5xl mx-auto print:border-none print:shadow-none print:p-0">
         {/* Letterhead */}
         <div className="flex justify-between items-start border-b border-slate-200 pb-6">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center font-semibold text-slate-950 text-xl shadow-xs">
-              KIA
-            </div>
-            <div>
-              <h2 className="font-semibold text-slate-950 text-lg leading-tight tracking-tight">KIA-START UP CONSULT</h2>
-              <p className="text-xs text-slate-500 font-medium">Enterprise Grant Advisory, Readiness & Application Management</p>
-              <p className="text-[10px] text-slate-400">Head Office: Accra Central, Greater Accra Region, Ghana</p>
-            </div>
+          <div className="space-y-1.5">
+            <KiaLogo size="md" />
+            <p className="text-xs text-slate-500">
+              Enterprise Grant Advisory, Readiness &amp; Application Management
+            </p>
+            <p className="text-[11px] text-slate-400">Accra Central, Greater Accra Region, Ghana</p>
           </div>
 
           <div className="text-right">

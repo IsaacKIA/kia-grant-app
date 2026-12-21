@@ -52,22 +52,22 @@ export default function ChangePasswordModal({ isOpen, onClose, currentUser, isRe
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#c48406]">
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold">{isRecoveryMode ? 'Set New Password' : 'Change Password'}</h2>
-              <p className="text-xs text-slate-300">{isRecoveryMode ? 'Supabase Account Recovery' : currentUser.fullName}</p>
+              <h2 className="text-sm font-semibold text-slate-900">{isRecoveryMode ? 'Set New Password' : 'Change Password'}</h2>
+              <p className="text-[11px] text-slate-500">{isRecoveryMode ? 'Supabase Account Recovery' : currentUser.fullName}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition"
           >
             <X className="w-4 h-4" />
           </button>

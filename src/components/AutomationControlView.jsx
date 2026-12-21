@@ -43,46 +43,39 @@ export default function AutomationControlView({ onNavigateCase }) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Automatic Checks & Reminders</span>
-          </span>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
-            Automatic Reminders & Alerts
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Checks for quiet client files (7+ or 14+ days without updates), upcoming grant deadlines, and missing client documents.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          Monitor quiet client files (7d/14d), upcoming grant deadlines, and dispatch client document reminders
+        </p>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={handleSendReminders}
             disabled={isSendingReminders}
-            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-medium rounded-lg text-xs shadow-2xs transition disabled:opacity-50"
           >
-            <Send className="w-3.5 h-3.5 text-amber-400" />
-            <span>{isSendingReminders ? 'Sending Reminders...' : 'Send Client Reminders'}</span>
+            <Send className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{isSendingReminders ? 'Sending...' : 'Send Client Reminders'}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleRunAudit}
             disabled={isRunning}
-            className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-xs shadow-amber-500/10 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition disabled:opacity-50"
           >
             {isRunning ? (
               <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Checking All Files...</span>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#E5A00D]" />
+                <span>Scanning...</span>
               </>
             ) : (
               <>
-                <Play className="w-4 h-4 fill-current" />
-                <span>Check All Files Now</span>
+                <Play className="w-3.5 h-3.5 text-[#E5A00D]" />
+                <span>Run Operational Scan</span>
               </>
             )}
           </button>
@@ -153,33 +146,33 @@ export default function AutomationControlView({ onNavigateCase }) {
 
       {/* Real-time Audit Trigger Results (if run) */}
       {lastAuditResult && (
-        <div className="bg-slate-900 text-white rounded-xl p-6 border border-slate-800 shadow-lg space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="bg-white text-slate-900 rounded-xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-              <h3 className="font-extrabold text-sm text-white">Live Audit Execution Summary</h3>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-semibold text-sm text-slate-900">Live Scan Execution Summary</h3>
             </div>
             <span className="text-xs font-mono text-slate-400">{new Date(lastAuditResult.runAt).toLocaleTimeString()} GMT</span>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Cases Scanned</span>
-              <span className="text-lg font-semibold text-white mt-0.5 block">{lastAuditResult.casesScanned}</span>
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+              <span className="text-slate-500 block text-[11px] font-medium">Cases Scanned</span>
+              <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{lastAuditResult.casesScanned}</span>
             </div>
-            <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Applications Scanned</span>
-              <span className="text-lg font-semibold text-white mt-0.5 block">{lastAuditResult.applicationsScanned}</span>
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+              <span className="text-slate-500 block text-[11px] font-medium">Applications Scanned</span>
+              <span className="tabular-nums text-lg font-semibold text-slate-900 mt-0.5 block">{lastAuditResult.applicationsScanned}</span>
             </div>
-            <div className="bg-rose-950/40 p-3 rounded-xl border border-rose-800/60">
-              <span className="text-rose-400 block text-[10px] uppercase font-bold">14-Day CEO Escalations</span>
-              <span className="text-lg font-semibold text-rose-300 mt-0.5 block">
+            <div className="bg-rose-50/70 p-3 rounded-lg border border-rose-200/80">
+              <span className="text-rose-700 block text-[11px] font-medium">14-Day CEO Escalations</span>
+              <span className="tabular-nums text-lg font-semibold text-rose-800 mt-0.5 block">
                 {lastAuditResult.inactivityCeoEscalations.length}
               </span>
             </div>
-            <div className="bg-amber-950/40 p-3 rounded-xl border border-amber-800/60">
-              <span className="text-amber-400 block text-[10px] uppercase font-bold">Deadline Alerts</span>
-              <span className="text-lg font-semibold text-amber-300 mt-0.5 block">
+            <div className="bg-amber-50/70 p-3 rounded-lg border border-amber-200/80">
+              <span className="text-amber-800 block text-[11px] font-medium">Deadline Alerts</span>
+              <span className="tabular-nums text-lg font-semibold text-amber-900 mt-0.5 block">
                 {lastAuditResult.deadlineAlerts.length}
               </span>
             </div>
@@ -187,12 +180,12 @@ export default function AutomationControlView({ onNavigateCase }) {
 
           {/* Actionable Alerts Found */}
           {lastAuditResult.inactivityCeoEscalations.length > 0 && (
-            <div className="bg-rose-900/30 border border-rose-700/50 rounded-xl p-3 text-xs space-y-1">
-              <span className="font-bold text-rose-300 flex items-center space-x-1.5">
-                <ShieldAlert className="w-4 h-4 text-rose-400" />
+            <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs space-y-1">
+              <span className="font-semibold text-rose-800 flex items-center space-x-1.5">
+                <ShieldAlert className="w-4 h-4 text-rose-600" />
                 <span>Executive Escalation Triggered for Dormant Cases:</span>
               </span>
-              <ul className="list-disc list-inside text-rose-200 text-[11px] space-y-0.5 mt-1">
+              <ul className="list-disc list-inside text-rose-700 text-[11px] space-y-0.5 mt-1">
                 {lastAuditResult.inactivityCeoEscalations.map((esc, i) => (
                   <li key={i}>
                     <strong>{esc.clientName}</strong>: Inactive for {esc.daysInactive} days. High-priority intervention task dispatched to Team Leader & CEO.
@@ -244,7 +237,7 @@ export default function AutomationControlView({ onNavigateCase }) {
               </div>
 
               <div className="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-slate-800">
-                ⚡ Action: <span className="font-normal text-slate-600">{pol.action}</span>
+                Action: <span className="font-normal text-slate-600">{pol.action}</span>
               </div>
             </div>
           ))}

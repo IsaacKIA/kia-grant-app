@@ -60,30 +60,19 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2 text-amber-700 font-extrabold uppercase text-xs">
-            <Database className="w-4 h-4" />
-            <span>Legacy Client Recovery & Data Reconciliation Desk</span>
-          </div>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
-            Quarantine Staging Workbench ({stagedClients.length} Seed Records)
-          </h1>
-          <p className="text-xs text-slate-600 mt-1 max-w-3xl">
-            In compliance with Section 11 of the engineering mandate, all 14 baseline clients are quarantined as unverified candidates. No client can be treated as active until payment, ownership, and supporting evidence are reviewed.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Context & Counters Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500 max-w-2xl">
+          Baseline records awaiting officer assignment, payment confirmation, and document verification before moving to active CRM.
+        </p>
 
-        <div className="flex items-center space-x-3 text-xs">
-          <div className="bg-white px-3.5 py-2 rounded-xl border border-amber-300 font-bold text-slate-900 shadow-xs">
-            <span>Quarantined: </span>
-            <strong className="text-amber-600">{stagedClients.filter(c => c.quarantineStatus === 'quarantined').length}</strong>
+        <div className="flex items-center gap-2 text-xs shrink-0">
+          <div className="bg-white px-3 py-1.5 rounded-lg border border-slate-200/90 text-slate-600 shadow-2xs">
+            Quarantined: <strong className="tabular-nums text-amber-700">{stagedClients.filter(c => c.quarantineStatus === 'quarantined').length}</strong>
           </div>
-          <div className="bg-white px-3.5 py-2 rounded-xl border border-emerald-300 font-bold text-slate-900 shadow-xs">
-            <span>Activated: </span>
-            <strong className="text-emerald-600">{stagedClients.filter(c => c.quarantineStatus === 'activated').length}</strong>
+          <div className="bg-white px-3 py-1.5 rounded-lg border border-slate-200/90 text-slate-600 shadow-2xs">
+            Activated: <strong className="tabular-nums text-emerald-700">{stagedClients.filter(c => c.quarantineStatus === 'activated').length}</strong>
           </div>
         </div>
       </div>
@@ -186,12 +175,12 @@ export default function LegacyRecoveryView({ onReconciledCase }) {
       {selectedClient && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
+            <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
               <div>
                 <h3 className="font-bold text-sm">Audit & Reconcile Legacy Candidate</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{selectedClient.legacyId} • {selectedClient.businessName}</p>
               </div>
-              <button onClick={() => setSelectedClient(null)} className="text-slate-400 hover:text-white">✕</button>
+              <button onClick={() => setSelectedClient(null)} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition">✕</button>
             </div>
 
             <form onSubmit={handleExecuteReconcile} className="p-6 space-y-4 text-xs">

@@ -83,41 +83,39 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-            Grant Application Acquisition Pipeline
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Active application preparation, internal QA quality gates, verifiable submission tracking, and grant award outcomes.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          Tracking <strong className="tabular-nums text-slate-900">{filteredApps.length}</strong> active grant applications across drafting, QA, and funder review
+        </p>
 
-        <div className="flex items-center space-x-3">
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-semibold">
+        <div className="flex items-center gap-2.5">
+          <div className="inline-flex rounded-lg border border-slate-200/90 p-0.5 bg-white text-xs font-medium shadow-2xs">
             <button
+              type="button"
               onClick={() => setViewMode('kanban')}
-              className={`px-3 py-1.5 rounded-md transition ${viewMode === 'kanban' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}
+              className={`px-3 py-1.5 rounded-md transition ${viewMode === 'kanban' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              Kanban Board
+              Board
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-md transition ${viewMode === 'table' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}
+              className={`px-3 py-1.5 rounded-md transition ${viewMode === 'table' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              Table View
+              Table
             </button>
           </div>
 
           {onOpenMatcher && (
             <button
+              type="button"
               onClick={onOpenMatcher}
-              className="flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-2xs transition"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition"
             >
-              <Plus className="w-4 h-4 text-amber-400" />
-              <span>Match & Adopt Grant</span>
+              <Plus className="w-3.5 h-3.5 text-[#E5A00D]" />
+              <span>Match &amp; Adopt Grant</span>
             </button>
           )}
         </div>
@@ -285,7 +283,7 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
 
                           {app.status === 'awarded' && (
                             <div className="bg-emerald-50 border border-emerald-300 rounded p-1.5 text-center text-[10px] text-emerald-800 font-bold">
-                              🏆 Awarded GH₵ {Number(app.awardedAmount).toLocaleString()}!
+                              Awarded GH₵ {Number(app.awardedAmount).toLocaleString()}!
                             </div>
                           )}
 
@@ -437,12 +435,12 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
       {outcomeApp && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
+            <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
               <div>
                 <h3 className="font-bold text-sm">Record Funder Outcome</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{outcomeApp.applicationNumber} • {outcomeApp.clientName}</p>
               </div>
-              <button onClick={() => setOutcomeApp(null)} className="text-slate-400 hover:text-white">✕</button>
+              <button onClick={() => setOutcomeApp(null)} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition">✕</button>
             </div>
 
             <form onSubmit={handleExecuteOutcome} className="p-6 space-y-4 text-xs">
@@ -455,8 +453,8 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
                   onChange={(e) => setOutcomeStatus(e.target.value)}
                   className="w-full border border-slate-300 rounded-lg p-2.5 bg-white font-bold text-xs"
                 >
-                  <option value="awarded">🏆 Grant Awarded / Won</option>
-                  <option value="rejected">❌ Not Funded / Rejected</option>
+                  <option value="awarded">Grant Awarded / Won</option>
+                  <option value="rejected">Not Funded / Rejected</option>
                 </select>
               </div>
 

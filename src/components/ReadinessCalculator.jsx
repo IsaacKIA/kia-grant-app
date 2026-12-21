@@ -322,7 +322,7 @@ export default function ReadinessCalculator({
                               </p>
                               {currentScore < 4 && (
                                 <p className="text-amber-700 text-[11px] font-medium mt-1">
-                                  ⚠️ Fix: {sub.fixAction}
+                                  Fix: {sub.fixAction}
                                 </p>
                               )}
                             </div>

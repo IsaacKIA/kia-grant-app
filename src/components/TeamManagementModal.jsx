@@ -74,26 +74,27 @@ export default function TeamManagementModal({ isOpen, onClose, currentUser, onTe
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 my-8 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 my-8 overflow-hidden animate-fadeIn">
         {/* Header */}
-        <div className="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-black">
-              <Users className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#c48406]">
+              <Users className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight">Team & Role Access Management</h2>
-              <p className="text-xs text-slate-300">
-                Founder & CEO Governance • Authorized by Isaac Agya Koomson
+              <h2 className="text-base font-semibold tracking-tight text-slate-900">Team &amp; Role Access Management</h2>
+              <p className="text-[11px] text-slate-500">
+                Founder &amp; CEO Governance &middot; Authorized by Isaac Agya Koomson
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 

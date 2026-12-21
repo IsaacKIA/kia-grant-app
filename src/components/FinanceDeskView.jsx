@@ -6,6 +6,7 @@ import { financeService, DEFAULT_ENGAGEMENT_FEE, DEFAULT_SUCCESS_FEE_PERCENTAGE 
 import { authService } from '../services/authService';
 import { crmService } from '../services/crmService';
 import { toast } from './ToastProvider';
+import KiaLogo from './ui/KiaLogo';
 
 export default function FinanceDeskView() {
   const [invoices, setInvoices] = useState(() => financeService.getInvoices());
@@ -136,36 +137,29 @@ export default function FinanceDeskView() {
   const pendingPayments = payments.filter(p => p.verificationStatus === 'pending_verification');
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-[11px] uppercase tracking-wider font-extrabold text-amber-600 flex items-center space-x-1.5">
-            <DollarSign className="w-3.5 h-3.5" />
-            <span>Payments & Invoices</span>
-          </span>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight mt-1">
-            Client Fees & Payment Records
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Create invoices for onboarding fees (GH₵ {DEFAULT_ENGAGEMENT_FEE}) and success fees ({DEFAULT_SUCCESS_FEE_PERCENTAGE}%), record payments, and confirm Mobile Money or bank transfers.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          Onboarding fees (<strong className="tabular-nums text-slate-700">GH₵ {DEFAULT_ENGAGEMENT_FEE}</strong>) &amp; success fees (<strong className="tabular-nums text-slate-700">{DEFAULT_SUCCESS_FEE_PERCENTAGE}%</strong>) with Finance separation of duties
+        </p>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setIsRecordingPayment(true)}
-            className="flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-2xs transition"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 font-medium rounded-lg text-xs shadow-2xs transition"
           >
-            <CreditCard className="w-3.5 h-3.5" />
+            <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
             <span>Record Payment</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsCreatingInvoice(true)}
-            className="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs shadow-2xs transition"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-[#E5A00D]" />
             <span>Create Invoice</span>
           </button>
         </div>
@@ -759,19 +753,11 @@ export default function FinanceDeskView() {
             <div className="mt-6 space-y-6">
               {/* Header Letterhead */}
               <div className="flex justify-between items-start">
-                <div>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-semibold text-slate-950 text-sm">
-                      KIA
-                    </div>
-                    <div>
-                      <h2 className="font-semibold text-slate-950 text-base leading-none">KIA-START UP CONSULT</h2>
-                      <span className="text-[10px] text-slate-500">Grant Advisory & Enterprise Readiness Practice</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                <div className="space-y-2">
+                  <KiaLogo size="md" />
+                  <p className="text-xs text-slate-500">
                     Accra Central, Greater Accra Region, Ghana<br />
-                    Tel: +233 24 123 4567 • Email: billing@kiastartup.com
+                    Tel: +233 24 411 2233 &middot; Email: info@kiastartupconsult.com
                   </p>
                 </div>
 

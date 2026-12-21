@@ -55,23 +55,20 @@ export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-            Client Relationship Management (CRM)
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Central repository of active applicant organizations, case assignments, next actions, and operational status.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          Showing <strong className="tabular-nums text-slate-900">{filteredCases.length}</strong> of{' '}
+          <strong className="tabular-nums text-slate-900">{cases.length}</strong> registered client cases
+        </p>
 
         <button
+          type="button"
           onClick={onOpenNewClient}
-          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition"
         >
-          <Plus className="w-4 h-4 text-amber-400" />
+          <Plus className="w-3.5 h-3.5 text-[#E5A00D]" />
           <span>New Client Registration</span>
         </button>
       </div>
@@ -286,14 +283,14 @@ export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
       {reassignModalCase && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
+            <div className="bg-white text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
               <div>
                 <h3 className="font-bold text-sm">Reassign Case Responsibility</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{reassignModalCase.caseNumber} • {reassignModalCase.legalName}</p>
               </div>
               <button 
                 onClick={() => setReassignModalCase(null)} 
-                className="text-slate-400 hover:text-white text-sm"
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition text-sm"
               >
                 ✕
               </button>

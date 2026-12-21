@@ -57,23 +57,19 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-            Intelligent Document Hub & Verification Desk
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Central repository for client supporting evidence, secure token upload links, and staff verification workflows.
-          </p>
-        </div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          Review client uploads, verify compliance documents, and issue encrypted upload links
+        </p>
 
         <button
+          type="button"
           onClick={() => setActiveTab('tokens')}
-          className="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-2xs transition"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg text-xs shadow-2xs transition"
         >
-          <Link2 className="w-4 h-4 text-amber-400" />
+          <Link2 className="w-3.5 h-3.5 text-[#E5A00D]" />
           <span>Generate Secure Client Link</span>
         </button>
       </div>
@@ -164,7 +160,7 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
         <div className="space-y-3">
           {reviewQueue.length === 0 ? (
             <div className="bg-white rounded-xl p-12 text-center text-slate-400 border border-slate-200">
-              ✅ All uploaded client documents have been inspected and verified!
+              All uploaded client documents have been inspected and verified.
             </div>
           ) : (
             reviewQueue.map(req => (
