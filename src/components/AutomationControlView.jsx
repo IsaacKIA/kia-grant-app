@@ -4,6 +4,7 @@ import {
   Play, RefreshCw, Send, Sun, Copy, Mail, MessageSquare
 } from 'lucide-react';
 import { automationService, AUTOMATION_POLICIES } from '../services/automationService';
+import { buildMilestoneClientUpdate, formatTeamMorningBriefWhatsApp } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
 export default function AutomationControlView() {
@@ -38,8 +39,8 @@ export default function AutomationControlView() {
 
   const handleCopyDigest = async () => {
     try {
-      await navigator.clipboard.writeText(liveDigest.plainText);
-      toast.success('Morning Operations Brief copied to clipboard.');
+      await navigator.clipboard.writeText(formatTeamMorningBriefWhatsApp(liveDigest));
+      toast.success('Formatted WhatsApp Morning Brief copied to clipboard.');
     } catch {
       toast.error('Unable to access clipboard.');
     }
@@ -157,7 +158,7 @@ export default function AutomationControlView() {
               <span>Email Brief</span>
             </a>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(liveDigest.plainText)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(formatTeamMorningBriefWhatsApp(liveDigest))}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-medium text-white transition"
@@ -223,13 +224,17 @@ export default function AutomationControlView() {
           {lastReminderSummary.reminders?.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-emerald-200">
               {lastReminderSummary.reminders.map((r, idx) => {
-                const bodyText = r.reason === 'expiring_upload_link'
-                  ? `Hello ${r.contactName || r.clientName}, your KIA-Start Up Consult document upload link expires soon. Please upload your remaining documents here: ${r.uploadUrl || ''}`
-                  : `Hello ${r.contactName || r.clientName}, we still need ${r.missingCount || 'your'} required document(s) for ${r.clientName}. ${r.uploadUrl ? `Upload securely here: ${r.uploadUrl}` : 'Please contact your grant officer.'}`;
-                const cleanDigits = (r.whatsappPhone || '').replace(/[^\d]/g, '');
-                const waDigits = cleanDigits.startsWith('0') && cleanDigits.length === 10 ? `233${cleanDigits.slice(1)}` : cleanDigits;
-                const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(bodyText)}` : null;
-                const mailHref = r.email ? `mailto:${r.email}?subject=${encodeURIComponent(`Document Reminder: ${r.clientName}`)}&body=${encodeURIComponent(bodyText)}` : null;
+                const comms = buildMilestoneClientUpdate({
+                  milestone: r.reason === 'expiring_upload_link' ? 'expiring_upload_link' : 'missing_documents',
+                  caseId: r.caseId,
+                  clientName: r.clientName,
+                  contactName: r.contactName,
+                  email: r.email,
+                  phone: r.whatsappPhone,
+                  missingCount: r.missingCount,
+                  uploadUrl: r.uploadUrl,
+                  expiresAt: r.expiresAt
+                });
 
                 return (
                   <div key={idx} className="bg-white rounded-xl p-3 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -239,10 +244,10 @@ export default function AutomationControlView() {
                         {r.reason === 'expiring_upload_link' ? 'Upload link expiring soon' : `${r.missingCount} missing document(s)`}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {waHref && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {comms.whatsappHref && (
                         <a
-                          href={waHref}
+                          href={comms.whatsappHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition"
@@ -250,9 +255,19 @@ export default function AutomationControlView() {
                           Send WhatsApp
                         </a>
                       )}
-                      {mailHref && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(comms.whatsappMessage);
+                          toast.success(`Formatted WhatsApp reminder copied for ${r.clientName}.`);
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] transition"
+                      >
+                        Copy WhatsApp
+                      </button>
+                      {comms.mailtoHref && (
                         <a
-                          href={mailHref}
+                          href={comms.mailtoHref}
                           className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] transition"
                         >
                           Send Email

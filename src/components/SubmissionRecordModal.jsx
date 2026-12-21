@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Send, FileCheck, CheckCircle2, MessageSquare, Mail } from 'lucide-react';
+import { X, Send, FileCheck, CheckCircle2, MessageSquare, Mail, Copy } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
 import { buildMilestoneClientUpdate } from '../utils/clientComms';
@@ -91,6 +91,17 @@ export default function SubmissionRecordModal({ application, onClose, onSubmitte
                   <span>WhatsApp Submission Proof</span>
                 </a>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(sealedComms.whatsappMessage);
+                  toast.success('Formatted WhatsApp message copied.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy WhatsApp</span>
+              </button>
               {sealedComms.mailtoHref && (
                 <a
                   href={sealedComms.mailtoHref}

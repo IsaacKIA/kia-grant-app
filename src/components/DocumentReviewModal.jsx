@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, FileText, Download, ExternalLink, Loader2, MessageSquare, Mail } from 'lucide-react';
+import { X, CheckCircle2, FileText, Download, ExternalLink, Loader2, MessageSquare, Mail, Copy } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { authService } from '../services/authService';
 import { buildMilestoneClientUpdate } from '../utils/clientComms';
@@ -254,6 +254,17 @@ export default function DocumentReviewModal({ requirement, onClose, onReviewed }
                       <span>Send WhatsApp Update</span>
                     </a>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(completedUpdate.comms.whatsappMessage);
+                      toast.success('Formatted WhatsApp message copied.');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy WhatsApp</span>
+                  </button>
                   {completedUpdate.comms.mailtoHref && (
                     <a
                       href={completedUpdate.comms.mailtoHref}

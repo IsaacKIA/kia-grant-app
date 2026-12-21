@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, Mail } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, AlertTriangle, MessageSquare, Mail, Copy } from 'lucide-react';
 import { applicationService } from '../services/applicationService';
 import { authService } from '../services/authService';
 import { buildMilestoneClientUpdate } from '../utils/clientComms';
@@ -94,6 +94,17 @@ export default function QaReviewModal({ application, onClose, onReviewed }) {
                   <span>WhatsApp QA Update</span>
                 </a>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(approvedComms.whatsappMessage);
+                  toast.success('Formatted WhatsApp message copied.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy WhatsApp</span>
+              </button>
               {approvedComms.mailtoHref && (
                 <a
                   href={approvedComms.mailtoHref}

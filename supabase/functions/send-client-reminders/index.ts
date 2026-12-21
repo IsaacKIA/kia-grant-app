@@ -106,31 +106,111 @@ function normalizeGhanaPhone(phone?: string): string | null {
   return digits;
 }
 
-function buildReminderMessage(item: ReminderTarget): { subject: string; text: string; html: string } {
+function buildReminderMessage(item: ReminderTarget): { subject: string; text: string; whatsappText: string; html: string } {
   const safeClientName = escapeHtml(item.clientName);
-  const greetingText = item.contactName ? `Hello ${item.contactName},` : `Hello ${item.clientName} Team,`;
-  const greetingHtml = item.contactName ? `Hello ${escapeHtml(item.contactName)},` : `Hello ${safeClientName} Team,`;
+  const contactLabel = item.contactName || `${item.clientName} Team`;
+  const safeContactLabel = escapeHtml(contactLabel);
   const safeUrl = sanitizeHttpUrl(item.uploadUrl);
-  const linkLine = safeUrl
-    ? `Use your secure upload link here: ${safeUrl}`
-    : 'Please contact your KIA-Start Up Consult grant officer for your upload link.';
+  const waDivider = '────────────────────';
+  const emailDivider = '----------------------------------------';
   const htmlLink = safeUrl
-    ? `<p><a href="${escapeHtml(safeUrl)}">Open Secure Upload Portal</a></p>`
+    ? `<p style="margin:16px 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;">Open Secure Upload Portal</a></p>`
     : '<p>Please contact your KIA-Start Up Consult grant officer for your upload link.</p>';
 
   if (item.reason === 'expiring_upload_link') {
-    const expiryNote = item.expiresAt ? ` (expires ${new Date(item.expiresAt).toLocaleString('en-GB', { timeZone: 'Africa/Accra' })})` : '';
-    const subject = `Action Needed: Your KIA Grant Upload Link Expires Soon (${item.clientName})`;
-    const text = `${greetingText}\n\nYour secure document upload link for ${item.clientName} is expiring soon${expiryNote}. Please upload any remaining documents before it expires.\n\n${linkLine}\n\n— KIA-START UP CONSULT`;
-    const html = `<p>${greetingHtml}</p><p>Your secure document upload link for <strong>${safeClientName}</strong> is expiring soon${escapeHtml(expiryNote)}. Please upload any remaining documents before it expires.</p>${htmlLink}<p>— KIA-START UP CONSULT</p>`;
-    return { subject, text, html };
+    const expiryLabel = item.expiresAt
+      ? new Date(item.expiresAt).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' })
+      : 'within 24 hours';
+    const subject = `Reminder: Secure Document Portal Link Expiring Soon (${item.clientName})`;
+    const whatsappText = [
+      '*KIA-START UP CONSULT*',
+      '_Compliance & Documentation Desk_',
+      waDivider,
+      '',
+      `Dear *${contactLabel}*,`,
+      '',
+      `For your security, your private KIA document upload link for *${item.clientName}* is scheduled to expire soon.`,
+      '',
+      '*Portal Access Notice*',
+      `• *Organization:* ${item.clientName}`,
+      `• *Link Expires:* ${expiryLabel}`,
+      ...(safeUrl ? ['', '*Complete Your Upload Now*', safeUrl] : []),
+      '',
+      '*Next Step*',
+      'Please upload any remaining files before expiry, or reply *"RENEW"* if you would like your officer to issue a fresh 72-hour secure link.',
+      '',
+      'Warm regards,',
+      '*KIA-Start Up Consult*',
+      '_Accra, Ghana · info@kiastartupconsult.com_'
+    ].join('\n');
+
+    const text = [
+      'KIA-START UP CONSULT',
+      'Compliance & Documentation Desk',
+      emailDivider,
+      '',
+      `Dear ${contactLabel},`,
+      '',
+      `For your security, your private KIA document upload link for ${item.clientName} is scheduled to expire soon (${expiryLabel}).`,
+      ...(safeUrl ? ['', 'COMPLETE YOUR UPLOAD NOW', safeUrl] : []),
+      '',
+      'NEXT STEP',
+      'Please upload any remaining files before expiry, or reply "RENEW" if you would like your officer to issue a fresh 72-hour secure link.',
+      '',
+      'Warm regards,',
+      'KIA-Start Up Consult',
+      'Accra, Ghana | info@kiastartupconsult.com'
+    ].join('\n');
+
+    const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:580px;color:#0f172a;line-height:1.6;"><div style="border-bottom:3px solid #E5A00D;padding-bottom:10px;margin-bottom:16px;"><strong style="font-size:15px;">KIA-START UP CONSULT</strong><div style="font-size:12px;color:#64748b;">Compliance &amp; Documentation Desk</div></div><p>Dear <strong>${safeContactLabel}</strong>,</p><p>For your security, your private KIA document upload link for <strong>${safeClientName}</strong> is scheduled to expire soon (<strong>${escapeHtml(expiryLabel)}</strong>).</p>${htmlLink}<p>Please upload any remaining files before expiry, or reply if you would like a fresh 72-hour secure link.</p><p style="color:#475569;font-size:12px;margin-top:20px;">Warm regards,<br/><strong>KIA-Start Up Consult</strong><br/>Accra, Ghana &middot; info@kiastartupconsult.com</p></div>`;
+    return { subject, text, whatsappText, html };
   }
 
-  const countLabel = item.missingCount ? `${Number(item.missingCount)} required document(s)` : 'required documents';
-  const subject = `Reminder: ${countLabel} pending for ${item.clientName}`;
-  const text = `${greetingText}\n\nWe still need ${countLabel} to move your grant application forward for ${item.clientName}.\n\n${linkLine}\n\n— KIA-START UP CONSULT`;
-  const html = `<p>${greetingHtml}</p><p>We still need <strong>${escapeHtml(countLabel)}</strong> to move your grant application forward for <strong>${safeClientName}</strong>.</p>${htmlLink}<p>— KIA-START UP CONSULT</p>`;
-  return { subject, text, html };
+  const countLabel = item.missingCount ? `${Number(item.missingCount)} mandatory document(s)` : 'mandatory compliance documents';
+  const subject = `Action Required: ${countLabel} Pending for ${item.clientName}`;
+  const whatsappText = [
+    '*KIA-START UP CONSULT*',
+    '_Compliance & Documentation Desk_',
+    waDivider,
+    '',
+    `Dear *${contactLabel}*,`,
+    '',
+    `To keep your grant application moving smoothly for *${item.clientName}*, we kindly need *${countLabel}* uploaded to your compliance dossier.`,
+    '',
+    '*Dossier Status*',
+    `• *Organization:* ${item.clientName}`,
+    `• *Pending Items:* ${countLabel}`,
+    '• *Status:* Awaiting Client Upload',
+    ...(safeUrl ? ['', '*Secure Upload Portal*', safeUrl] : []),
+    '',
+    '*Next Step*',
+    'Please upload clear PDF or photo copies via your secure portal link above. Reply here if you need assistance obtaining any document.',
+    '',
+    'Warm regards,',
+    '*KIA-Start Up Consult*',
+    '_Accra, Ghana · info@kiastartupconsult.com_'
+  ].join('\n');
+
+  const text = [
+    'KIA-START UP CONSULT',
+    'Compliance & Documentation Desk',
+    emailDivider,
+    '',
+    `Dear ${contactLabel},`,
+    '',
+    `To keep your grant application moving smoothly for ${item.clientName}, we kindly need ${countLabel} uploaded to your compliance dossier.`,
+    ...(safeUrl ? ['', 'SECURE UPLOAD PORTAL', safeUrl] : []),
+    '',
+    'NEXT STEP',
+    'Please upload clear PDF or photo copies via your secure portal link above. Reply to this email if you need assistance obtaining any document.',
+    '',
+    'Warm regards,',
+    'KIA-Start Up Consult',
+    'Accra, Ghana | info@kiastartupconsult.com'
+  ].join('\n');
+
+  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:580px;color:#0f172a;line-height:1.6;"><div style="border-bottom:3px solid #E5A00D;padding-bottom:10px;margin-bottom:16px;"><strong style="font-size:15px;">KIA-START UP CONSULT</strong><div style="font-size:12px;color:#64748b;">Compliance &amp; Documentation Desk</div></div><p>Dear <strong>${safeContactLabel}</strong>,</p><p>To keep your grant application moving smoothly for <strong>${safeClientName}</strong>, we kindly need <strong>${escapeHtml(countLabel)}</strong> uploaded to your compliance dossier.</p>${htmlLink}<p>Please upload clear PDF or photo copies via your secure portal link above. Reply if you need assistance obtaining any document.</p><p style="color:#475569;font-size:12px;margin-top:20px;">Warm regards,<br/><strong>KIA-Start Up Consult</strong><br/>Accra, Ghana &middot; info@kiastartupconsult.com</p></div>`;
+  return { subject, text, whatsappText, html };
 }
 
 async function sendEmailViaResend(to: string, subject: string, text: string, html: string) {
@@ -259,7 +339,7 @@ serve(async (req) => {
       }
 
       if (channels.includes('whatsapp') && item.whatsappPhone) {
-        const waRes = await sendWhatsAppMessage(item.whatsappPhone, msg.text);
+        const waRes = await sendWhatsAppMessage(item.whatsappPhone, msg.whatsappText);
         if (waRes.status === 'sent') sentWhatsappCount++;
         delivery.whatsapp = waRes;
       }

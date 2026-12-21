@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard, Settings2, MessageSquare, Mail 
+  DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard, Settings2, MessageSquare, Mail, Copy 
 } from 'lucide-react';
 import { financeService, DEFAULT_ENGAGEMENT_FEE, DEFAULT_SUCCESS_FEE_PERCENTAGE } from '../services/financeService';
 import { authService } from '../services/authService';
@@ -221,7 +221,7 @@ export default function FinanceDeskView() {
               <strong>Payment Verified for {lastVerifiedUpdate.clientName}.</strong> Send an instant payment confirmation &amp; portal update:
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {lastVerifiedUpdate.whatsappHref && (
               <a
                 href={lastVerifiedUpdate.whatsappHref}
@@ -233,6 +233,17 @@ export default function FinanceDeskView() {
                 <span>WhatsApp Receipt</span>
               </a>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(lastVerifiedUpdate.whatsappMessage);
+                toast.success('Formatted WhatsApp receipt copied.');
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-900 font-semibold text-[11px] transition"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Copy</span>
+            </button>
             {lastVerifiedUpdate.mailtoHref && (
               <a
                 href={lastVerifiedUpdate.mailtoHref}
@@ -823,6 +834,7 @@ export default function FinanceDeskView() {
           clientName: selectedInvoiceForPrint.clientName,
           invoiceNumber: selectedInvoiceForPrint.invoiceNumber,
           amountLabel: `GH₵ ${Number(selectedInvoiceForPrint.totalAmount || 0).toLocaleString()}`,
+          dueDate: selectedInvoiceForPrint.dueDate,
           paymentDetails: liveDetails
         });
         const hasMomo = Boolean(liveDetails.momoNumber);
@@ -846,6 +858,17 @@ export default function FinanceDeskView() {
                     <span>WhatsApp Client</span>
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(invoiceComms.whatsappMessage);
+                    toast.success('Formatted WhatsApp invoice message copied.');
+                  }}
+                  className="inline-flex items-center space-x-1.5 bg-white text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-50 transition"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy WA</span>
+                </button>
                 {invoiceComms.mailtoHref && (
                   <a
                     href={invoiceComms.mailtoHref}

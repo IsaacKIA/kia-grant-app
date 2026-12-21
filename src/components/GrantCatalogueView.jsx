@@ -9,6 +9,7 @@ import { crmService } from '../services/crmService';
 import { matchingService } from '../services/matchingService';
 import { ECONOMIC_SECTORS } from '../data/sectors';
 import { sanitizeExternalUrl } from '../utils/urlSafety';
+import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
 export default function GrantCatalogueView({ onAdoptOpportunity }) {
@@ -328,17 +329,20 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
                             </p>
                           ) : (
                             recommendations.map(({ clientCase, evaluation }) => {
-                              const rawPhone = clientCase.primaryContact?.whatsapp || clientCase.primaryContact?.phone || '';
-                              const cleanDigits = rawPhone.replace(/[^\d]/g, '');
-                              const ghanaWa = cleanDigits.startsWith('0') && cleanDigits.length === 10
-                                ? `233${cleanDigits.slice(1)}`
-                                : cleanDigits;
                               const curSymbol = grant.currency === 'GHS' ? 'GH₵' : (grant.currency || 'USD');
-                              const pitchMsg = `Hello ${clientCase.primaryContact?.fullName || clientCase.tradingName}, great news from KIA-Start Up Consult! ${clientCase.legalName} matches "${grant.title}" by ${grant.fundingOrganization} (${curSymbol} ${grant.minFundingAmount.toLocaleString()}–${grant.maxFundingAmount.toLocaleString()}, closing ${grant.closingDate}). Reply if you'd like us to begin preparing your application.`;
-                              const waUrl = ghanaWa ? `https://wa.me/${ghanaWa}?text=${encodeURIComponent(pitchMsg)}` : '';
-                              const mailUrl = clientCase.primaryContact?.email
-                                ? `mailto:${clientCase.primaryContact.email}?subject=${encodeURIComponent(`Grant Match: ${grant.title}`)}&body=${encodeURIComponent(pitchMsg)}`
-                                : '';
+                              const comms = buildMilestoneClientUpdate({
+                                milestone: 'grant_matched',
+                                caseId: clientCase.id,
+                                clientName: clientCase.legalName,
+                                contactName: clientCase.primaryContact?.fullName || clientCase.tradingName,
+                                email: clientCase.primaryContact?.email,
+                                phone: clientCase.primaryContact?.whatsapp || clientCase.primaryContact?.phone,
+                                grantTitle: grant.title,
+                                funderName: grant.fundingOrganization,
+                                fundingRange: `${curSymbol} ${grant.minFundingAmount.toLocaleString()}–${grant.maxFundingAmount.toLocaleString()}`,
+                                closingDate: grant.closingDate,
+                                matchScore: evaluation.clientScore
+                              });
 
                               return (
                                 <div key={clientCase.id} className="bg-white rounded-lg p-2.5 border border-slate-200 space-y-2">
@@ -353,11 +357,11 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
                                       {evaluation.missingInformation.length === 0 ? 'Strong Match' : `${evaluation.missingInformation.length} Gap(s)`}
                                     </span>
                                   </div>
-                                  {(waUrl || mailUrl) && (
-                                    <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
-                                      {waUrl && (
+                                  {(comms.whatsappHref || comms.mailtoHref) && (
+                                    <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                                      {comms.whatsappHref && (
                                         <a
-                                          href={waUrl}
+                                          href={comms.whatsappHref}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-medium transition"
@@ -365,9 +369,19 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
                                           Pitch on WhatsApp
                                         </a>
                                       )}
-                                      {mailUrl && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          navigator.clipboard?.writeText(comms.whatsappMessage);
+                                          toast.success('Formatted WhatsApp pitch copied.');
+                                        }}
+                                        className="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-medium transition"
+                                      >
+                                        Copy WhatsApp
+                                      </button>
+                                      {comms.mailtoHref && (
                                         <a
-                                          href={mailUrl}
+                                          href={comms.mailtoHref}
                                           className="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-medium transition"
                                         >
                                           Email Client

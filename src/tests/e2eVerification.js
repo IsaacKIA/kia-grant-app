@@ -297,7 +297,7 @@ async function runAllScenarios() {
   const morningBrief = automationService.buildMorningDigest();
   assert(typeof morningBrief.plainText === 'string' && morningBrief.plainText.includes('MORNING OPERATIONS BRIEF'), 'Morning Operations Brief generated with live summary text');
 
-  const { buildMilestoneClientUpdate } = await import('../utils/clientComms.js');
+  const { buildMilestoneClientUpdate, formatTeamMorningBriefWhatsApp } = await import('../utils/clientComms.js');
   const subUpdate = buildMilestoneClientUpdate({
     milestone: 'application_submitted',
     caseId: testCase.id,
@@ -305,7 +305,15 @@ async function runAllScenarios() {
     grantTitle: app.grantTitle,
     referenceNumber: 'TEF-2026-GH-8812'
   });
-  assert(subUpdate.message.includes('TEF-2026-GH-8812') && Boolean(subUpdate.whatsappHref), 'Milestone submission update embeds official reference & Ghana WhatsApp link');
+  assert(
+    subUpdate.whatsappMessage.includes('*KIA-START UP CONSULT*') &&
+    subUpdate.whatsappMessage.includes('`TEF-2026-GH-8812`') &&
+    !subUpdate.emailBody.includes('*KIA-START UP CONSULT*') &&
+    Boolean(subUpdate.whatsappHref),
+    'Executive WhatsApp template uses bold/monospace formatting while email body stays clean plain text'
+  );
+  const waDigest = formatTeamMorningBriefWhatsApp(morningBrief);
+  assert(waDigest.includes('*Daily Control Snapshot*') && waDigest.includes('*KIA-START UP CONSULT*'), 'Team Morning Operations Brief formatted for WhatsApp leadership sharing');
 
   const { buildProposalDocumentHtml, generateStructuredDraftOutline } = await import('../utils/proposalExport.js');
   const outline = generateStructuredDraftOutline({ application: workbenchSaved, grant: null, totalBudget: 125000, currencySymbol: 'GH₵' });
