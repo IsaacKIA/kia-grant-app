@@ -31,6 +31,7 @@ import { taskService } from './services/taskService';
 import { applicationService } from './services/applicationService';
 import { financeService } from './services/financeService';
 import { INITIAL_CLIENTS } from './data/initialClients';
+import { supabase, isSupabaseConfigured } from './lib/supabase';
 
 export default function App() {
   const [staffUsers, setStaffUsers] = useState(() => authService.getAllStaffUsers());
@@ -60,7 +61,20 @@ export default function App() {
   const [isNewClientOpen, setIsNewClientOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isPasswordRecoveryMode, setIsPasswordRecoveryMode] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash.includes('type=recovery')
+  );
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecoveryMode(true);
+      }
+    });
+    return () => subscription?.unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (authScreen !== 'app') return;
@@ -371,6 +385,27 @@ export default function App() {
       />
         </>
       )}
+
+      {/* Supabase Email Password Recovery Modal (works from any screen) */}
+      <ChangePasswordModal
+        isOpen={isPasswordRecoveryMode}
+        isRecoveryMode={true}
+        onClose={() => {
+          setIsPasswordRecoveryMode(false);
+          if (window.location.hash) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        }}
+        onRecoveryComplete={() => {
+          setIsPasswordRecoveryMode(false);
+          setCurrentUser(null);
+          sessionStorage.removeItem('kia_auth_user_id');
+          setAuthScreen('login');
+          if (window.location.hash) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        }}
+      />
     </div>
   );
 }

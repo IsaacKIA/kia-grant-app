@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Lock, X, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { authService } from '../services/authService';
 
-export default function ChangePasswordModal({ isOpen, onClose, currentUser }) {
+export default function ChangePasswordModal({ isOpen, onClose, currentUser, isRecoveryMode = false, onRecoveryComplete }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -11,7 +11,7 @@ export default function ChangePasswordModal({ isOpen, onClose, currentUser }) {
   const [success, setSuccess] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  if (!isOpen || !currentUser) return null;
+  if (!isOpen || (!currentUser && !isRecoveryMode)) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,11 +29,21 @@ export default function ChangePasswordModal({ isOpen, onClose, currentUser }) {
 
     setIsSaving(true);
     try {
-      await authService.changeOwnPassword(currentPassword, newPassword);
-      setSuccess('Your password has been updated.');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
+      if (isRecoveryMode) {
+        await authService.completePasswordRecovery(newPassword);
+        setSuccess('Your password has been reset. You can now sign in with your new password.');
+        setNewPassword('');
+        setConfirmPassword('');
+        if (onRecoveryComplete) {
+          setTimeout(() => onRecoveryComplete(), 1200);
+        }
+      } else {
+        await authService.changeOwnPassword(currentPassword, newPassword);
+        setSuccess('Your password has been updated.');
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      }
     } catch (err) {
       setError(err.message || 'Could not update password.');
     } finally {
@@ -50,8 +60,8 @@ export default function ChangePasswordModal({ isOpen, onClose, currentUser }) {
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Change Password</h2>
-              <p className="text-xs text-slate-300">{currentUser.fullName}</p>
+              <h2 className="text-base font-bold">{isRecoveryMode ? 'Set New Password' : 'Change Password'}</h2>
+              <p className="text-xs text-slate-300">{isRecoveryMode ? 'Supabase Account Recovery' : currentUser.fullName}</p>
             </div>
           </div>
           <button
@@ -78,18 +88,20 @@ export default function ChangePasswordModal({ isOpen, onClose, currentUser }) {
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Current Password
-            </label>
-            <input
-              type={showPasswords ? 'text' : 'password'}
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-              required
-            />
-          </div>
+          {!isRecoveryMode && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Current Password
+              </label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                required
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">

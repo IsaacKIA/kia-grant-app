@@ -370,6 +370,38 @@ export const authService = {
     return true;
   },
 
+  async requestPasswordReset(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      throw new Error('Please enter your staff email address first.');
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Password reset emails require Supabase Auth to be configured.');
+    }
+    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return true;
+  },
+
+  async completePasswordRecovery(newPassword) {
+    if (!newPassword || newPassword.length < 8) {
+      throw new Error('New password must be at least 8 characters long.');
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Password recovery requires Supabase Auth.');
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      throw new Error(error.message);
+    }
+    await supabase.auth.signOut();
+    currentStaffUser = null;
+    return true;
+  },
+
   async signOut() {
     const actor = currentStaffUser;
     currentStaffUser = null;
