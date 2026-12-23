@@ -125,25 +125,25 @@ serve(async (req) => {
       { data: settingsRow }
     ] = await Promise.all([
       supabase
-        .from('client_cases')
+        .from('cases')
         .select('id, case_number, status, last_activity_at, organizations(legal_name)')
-        .not('status', 'in', '("closed","archived","awarded")'),
+        .not('status', 'in', '("closed","withdrawn")'),
       supabase
         .from('grant_applications')
-        .select('id, application_number, status, funder_deadline, organizations(legal_name), grant_opportunities(title)')
-        .not('status', 'in', '("submitted","awarded","rejected","closed")'),
+        .select('id, application_number, status, funder_deadline, cases(organizations(legal_name)), grant_opportunities(title)')
+        .not('status', 'in', '("submitted","awarded","rejected","closed","withdrawn")'),
       supabase
-        .from('document_requirements')
-        .select('id, document_name, status, client_cases(case_number, organizations(legal_name))')
-        .eq('status', 'under_review'),
+        .from('case_doc_requirements')
+        .select('id, document_name, status, cases(case_number, organizations(legal_name))')
+        .in('status', ['under_review', 'uploaded']),
       supabase
         .from('tasks')
         .select('id, title, due_date, priority, status')
         .not('status', 'in', '("completed","cancelled")'),
       supabase
         .from('payments')
-        .select('id, amount, currency, verification_status')
-        .eq('verification_status', 'pending_verification'),
+        .select('id, amount, currency, status')
+        .eq('status', 'pending_verification'),
       supabase
         .from('organization_settings')
         .select('digest_recipients')
@@ -170,11 +170,11 @@ serve(async (req) => {
       .filter((a: Record<string, unknown>) => Boolean(a.funder_deadline))
       .map((a: Record<string, unknown>) => {
         const daysLeft = Math.ceil((new Date(String(a.funder_deadline)).getTime() - now.getTime()) / 86400000);
-        const org = a.organizations as { legal_name?: string } | null;
+        const caseJoin = a.cases as { organizations?: { legal_name?: string } } | null;
         const grant = a.grant_opportunities as { title?: string } | null;
         return {
           applicationNumber: String(a.application_number || ''),
-          clientName: org?.legal_name || 'Client',
+          clientName: caseJoin?.organizations?.legal_name || 'Client',
           grantTitle: grant?.title || 'Grant Application',
           deadline: String(a.funder_deadline),
           daysLeft
@@ -188,7 +188,7 @@ serve(async (req) => {
     );
 
     const pendingReviewDocs = (docs || []).map((d: Record<string, unknown>) => {
-      const c = d.client_cases as { case_number?: string; organizations?: { legal_name?: string } } | null;
+      const c = d.cases as { case_number?: string; organizations?: { legal_name?: string } } | null;
       return {
         documentName: String(d.document_name || 'Document'),
         clientName: c?.organizations?.legal_name || 'Client',

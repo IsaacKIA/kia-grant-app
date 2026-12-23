@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Clock, ShieldAlert, CheckCircle2, 
   Play, RefreshCw, Send, Sun, Copy, Mail, MessageSquare
@@ -7,7 +7,7 @@ import { automationService, AUTOMATION_POLICIES } from '../services/automationSe
 import { buildMilestoneClientUpdate, formatTeamMorningBriefWhatsApp } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
-export default function AutomationControlView() {
+export default function AutomationControlView({ syncVersion }) {
   const [logs, setLogs] = useState(() => automationService.getLogs());
   const [isRunning, setIsRunning] = useState(false);
   const [isSendingReminders, setIsSendingReminders] = useState(false);
@@ -17,7 +17,11 @@ export default function AutomationControlView() {
   const [lastDigestResult, setLastDigestResult] = useState(null);
   const [selectedLogForDetails, setSelectedLogForDetails] = useState(null);
 
-  const liveDigest = useMemo(() => automationService.buildMorningDigest(), [logs]);
+  useEffect(() => {
+    setLogs(automationService.getLogs());
+  }, [syncVersion]);
+
+  const liveDigest = useMemo(() => automationService.buildMorningDigest(), [logs, syncVersion]);
 
   const handleDispatchDigest = async () => {
     setIsSendingDigest(true);

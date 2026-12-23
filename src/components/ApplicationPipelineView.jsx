@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, Clock, Plus,
   ShieldCheck, Send, Award, ArrowRight 
@@ -11,7 +11,7 @@ import SubmissionRecordModal from './SubmissionRecordModal';
 import ProposalWorkbenchModal from './ProposalWorkbenchModal';
 import { toast } from './ToastProvider';
 
-export default function ApplicationPipelineView({ onOpenMatcher }) {
+export default function ApplicationPipelineView({ syncVersion, onOpenMatcher }) {
   const [applications, setApplications] = useState(() => applicationService.getApplications());
   const [search, setSearch] = useState('');
   const [officerFilter, setOfficerFilter] = useState('All');
@@ -27,6 +27,10 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
   const [outcomeStatus, setOutcomeStatus] = useState('awarded');
   const [awardedAmount, setAwardedAmount] = useState('');
   const [awardNotes, setAwardNotes] = useState('');
+
+  useEffect(() => {
+    setApplications(applicationService.getApplications());
+  }, [syncVersion]);
 
   const refreshApplications = () => {
     setApplications(applicationService.getApplications());
@@ -45,10 +49,12 @@ export default function ApplicationPipelineView({ onOpenMatcher }) {
   const officers = STAFF_USERS.filter(s => s.role === 'application_officer' || s.role === 'team_leader');
 
   const filteredApps = applications.filter(a => {
-    const matchesSearch = 
-      a.clientName.toLowerCase().includes(search.toLowerCase()) ||
-      a.grantTitle.toLowerCase().includes(search.toLowerCase()) ||
-      a.applicationNumber.toLowerCase().includes(search.toLowerCase());
+    const q = (search || '').toLowerCase();
+    const matchesSearch =
+      !q ||
+      (a.clientName || '').toLowerCase().includes(q) ||
+      (a.grantTitle || '').toLowerCase().includes(q) ||
+      (a.applicationNumber || '').toLowerCase().includes(q);
     const matchesOfficer = officerFilter === 'All' || a.assignedOfficerId === officerFilter;
     return matchesSearch && matchesOfficer;
   });

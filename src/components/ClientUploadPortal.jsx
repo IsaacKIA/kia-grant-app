@@ -139,7 +139,7 @@ export default function ClientUploadPortal({ token, onExitPortal }) {
             {tokenStatus.error || 'The secure document upload link is invalid or has expired.'}
           </p>
           <div className="bg-slate-50 p-4 rounded-xl text-[11px] text-slate-500 border border-slate-200">
-            For assistance, contact your assigned KIA Grant Consultant or email <span className="text-slate-800 font-bold">advisory@kia-startup.com</span>.
+            For assistance, contact your assigned KIA Grant Consultant or email <span className="text-slate-800 font-bold">info@kiastartupconsult.com</span>.
           </div>
           {onExitPortal && (
             <button

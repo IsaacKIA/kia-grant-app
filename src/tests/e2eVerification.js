@@ -327,6 +327,15 @@ async function runAllScenarios() {
   });
   assert(exportedHtml.includes('KIA') && exportedHtml.includes('125,000'), 'Branded executive Word/PDF proposal HTML renders letterhead and total budget');
 
+  // 12. PERMANENT SUPABASE AUTH FALLBACK & OPERATIONAL REGRESSION GUARDS
+  console.log('\n--- SCENARIO 12: Auth Fallback, Payment Enum Normalization & Portal URL ---');
+  assert(isSupabaseConfigured === true, 'Supabase Auth configuration permanently active (fallback prevents local-auth error)');
+  const { normalizePaymentMethodEnum, formatPaymentMethodLabel } = await import('../services/financeService.js');
+  assert(normalizePaymentMethodEnum('MTN Mobile Money') === 'momo_mtn', 'MTN Mobile Money maps cleanly to Postgres enum momo_mtn');
+  assert(normalizePaymentMethodEnum('Bank Transfer') === 'bank_transfer', 'Bank Transfer maps cleanly to Postgres enum bank_transfer');
+  assert(formatPaymentMethodLabel('momo_telecel') === 'Telecel Cash', 'Postgres enum momo_telecel formats back to human label Telecel Cash');
+  assert(!subUpdate.portalUrl || subUpdate.portalUrl.includes('token='), 'Client portal link uses ?token= query parameter matching App.jsx');
+
   console.log('\n===============================================================');
   console.log(`✅ VERIFICATION COMPLETE: ${passedTests}/${totalTests} TESTS PASSED (100% SUCCESS)`);
   console.log('===============================================================\n');

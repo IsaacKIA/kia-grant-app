@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, Clock, Search, Link2, Copy, Check, Eye 
 } from 'lucide-react';
@@ -6,9 +6,9 @@ import { documentService } from '../services/documentService';
 import { crmService } from '../services/crmService';
 import DocumentReviewModal from './DocumentReviewModal';
 
-export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim }) {
+export default function DocumentHubView({ syncVersion, onSelectCase, onOpenClientPortalSim }) {
   const [requirements, setRequirements] = useState(() => documentService.getCaseRequirements());
-  const [cases] = useState(() => crmService.getCases());
+  const [cases, setCases] = useState(() => crmService.getCases());
   const [activeTab, setActiveTab] = useState('review_queue'); // 'review_queue', 'all_docs', 'tokens'
   const [search, setSearch] = useState('');
   const [selectedCaseId, setSelectedCaseId] = useState('All');
@@ -21,6 +21,11 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
   const [generatedToken, setGeneratedToken] = useState(null);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    setRequirements(documentService.getCaseRequirements());
+    setCases(crmService.getCases());
+  }, [syncVersion]);
+
   const refreshData = () => {
     setRequirements(documentService.getCaseRequirements());
   };
@@ -30,10 +35,12 @@ export default function DocumentHubView({ onSelectCase, onOpenClientPortalSim })
   const verifiedCount = requirements.filter(r => r.status === 'verified').length;
 
   const filteredRequirements = requirements.filter(r => {
-    const matchesSearch = 
-      r.documentName.toLowerCase().includes(search.toLowerCase()) ||
-      r.clientName.toLowerCase().includes(search.toLowerCase()) ||
-      (r.uploadedFile?.fileName || '').toLowerCase().includes(search.toLowerCase());
+    const q = (search || '').toLowerCase();
+    const matchesSearch =
+      !q ||
+      (r.documentName || '').toLowerCase().includes(q) ||
+      (r.clientName || '').toLowerCase().includes(q) ||
+      (r.uploadedFile?.fileName || '').toLowerCase().includes(q);
     const matchesCase = selectedCaseId === 'All' || r.caseId === selectedCaseId;
     return matchesSearch && matchesCase;
   });

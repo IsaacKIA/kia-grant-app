@@ -31,6 +31,51 @@ const DEFAULT_PAYMENT_SETTINGS = {
 export const DEFAULT_ENGAGEMENT_FEE = 200; // GH₵
 export const DEFAULT_SUCCESS_FEE_PERCENTAGE = 5; // 5%
 
+const PAYMENT_METHOD_TO_ENUM = {
+  'mtn mobile money': 'momo_mtn',
+  'momo_mtn': 'momo_mtn',
+  'telecel cash': 'momo_telecel',
+  'vodafone cash': 'momo_telecel',
+  'momo_telecel': 'momo_telecel',
+  'airteltigo money': 'momo_at',
+  'at money': 'momo_at',
+  'momo_at': 'momo_at',
+  'bank transfer': 'bank_transfer',
+  'bank_transfer': 'bank_transfer',
+  'bank deposit': 'bank_deposit',
+  'bank_deposit': 'bank_deposit',
+  'cash': 'cash',
+  'cash deposit': 'cash',
+  'other': 'other'
+};
+
+const PAYMENT_ENUM_TO_LABEL = {
+  momo_mtn: 'MTN Mobile Money',
+  momo_telecel: 'Telecel Cash',
+  momo_at: 'AT Money',
+  bank_transfer: 'Bank Transfer',
+  bank_deposit: 'Bank Deposit',
+  cash: 'Cash',
+  other: 'Other'
+};
+
+export function normalizePaymentMethodEnum(method) {
+  const key = String(method || '').trim().toLowerCase();
+  if (PAYMENT_METHOD_TO_ENUM[key]) return PAYMENT_METHOD_TO_ENUM[key];
+  if (key.includes('mtn') || key.includes('momo')) return 'momo_mtn';
+  if (key.includes('telecel') || key.includes('vodafone')) return 'momo_telecel';
+  if (key.includes('airtel') || key.includes('tigo')) return 'momo_at';
+  if (key.includes('transfer')) return 'bank_transfer';
+  if (key.includes('deposit') || key.includes('bank')) return 'bank_deposit';
+  if (key.includes('cash')) return 'cash';
+  return 'other';
+}
+
+export function formatPaymentMethodLabel(enumOrLabel) {
+  const key = String(enumOrLabel || '').trim().toLowerCase();
+  return PAYMENT_ENUM_TO_LABEL[key] || enumOrLabel || 'MTN Mobile Money';
+}
+
 const SEED_INVOICES = [
   {
     id: 'inv-001',
@@ -413,7 +458,7 @@ class FinanceService {
             caseId: row.case_id,
             clientName: orgObj?.trading_name || orgObj?.legal_name || localMatch?.clientName || 'Client',
             amount: Number(row.amount),
-            paymentMethod: row.payment_method,
+            paymentMethod: formatPaymentMethodLabel(row.payment_method),
             transactionReference: row.transaction_reference,
             paymentDate: row.payment_date,
             proofDocumentUrl: row.receipt_document_url || '',
@@ -627,7 +672,7 @@ class FinanceService {
             case_id: caseId,
             amount: Number(amount),
             currency: 'GHS',
-            payment_method: paymentMethod || 'momo_mtn',
+            payment_method: normalizePaymentMethodEnum(paymentMethod),
             transaction_reference: transactionReference,
             payer_name: clientName,
             payment_date: paymentDate || new Date().toISOString().split('T')[0],

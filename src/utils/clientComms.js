@@ -33,7 +33,7 @@ export function getClientPortalLinkForCase(caseId) {
     if (active.uploadUrl) return active.uploadUrl;
     if (!active.token) return '';
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://grantapp.kiastartupconsult.com';
-    return `${origin}/?portal=${encodeURIComponent(active.token)}`;
+    return `${origin}/?token=${encodeURIComponent(active.token)}`;
   } catch {
     return '';
   }

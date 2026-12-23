@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, Plus, User, Clock, AlertTriangle, 
   CheckCircle2, DollarSign, ChevronRight, UserCheck 
@@ -7,7 +7,7 @@ import { crmService, CASE_STATUS_CONFIG } from '../services/crmService';
 import { STAFF_USERS } from '../services/authService';
 import { toast } from './ToastProvider';
 
-export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
+export default function CrmCasesView({ syncVersion, onSelectCase, onOpenNewClient }) {
   const [cases, setCases] = useState(() => crmService.getCases());
   const [search, setSearch] = useState('');
   const [sectorFilter, setSectorFilter] = useState('All');
@@ -17,6 +17,10 @@ export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
   const [newOfficerId, setNewOfficerId] = useState('');
   const [reassignReason, setReassignReason] = useState('');
 
+  useEffect(() => {
+    setCases(crmService.getCases());
+  }, [syncVersion]);
+
   const refreshCases = () => {
     setCases(crmService.getCases());
   };
@@ -25,11 +29,13 @@ export default function CrmCasesView({ onSelectCase, onOpenNewClient }) {
   const officers = STAFF_USERS.filter(s => s.role === 'application_officer' || s.role === 'team_leader');
 
   const filteredCases = cases.filter(c => {
-    const matchesSearch = 
-      c.legalName.toLowerCase().includes(search.toLowerCase()) ||
-      c.tradingName.toLowerCase().includes(search.toLowerCase()) ||
-      c.caseNumber.toLowerCase().includes(search.toLowerCase()) ||
-      c.primaryContact.fullName.toLowerCase().includes(search.toLowerCase());
+    const q = (search || '').toLowerCase();
+    const matchesSearch =
+      !q ||
+      (c.legalName || '').toLowerCase().includes(q) ||
+      (c.tradingName || '').toLowerCase().includes(q) ||
+      (c.caseNumber || '').toLowerCase().includes(q) ||
+      (c.primaryContact?.fullName || '').toLowerCase().includes(q);
     
     const matchesSector = sectorFilter === 'All' || c.sector === sectorFilter;
     const matchesStatus = statusFilter === 'All' || c.status === statusFilter;

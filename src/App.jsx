@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import AppShell from './components/AppShell';
 import ToastContainer from './components/ToastProvider';
 import ViewSkeleton from './components/ViewSkeleton';
+import ErrorBoundary from './components/ErrorBoundary';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
 import ChangePasswordModal from './components/ChangePasswordModal';
@@ -95,7 +96,7 @@ export default function App() {
   // Client upload token (from URL query string or manual paste)
   const [clientUploadToken, setClientUploadToken] = useState(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('token') || null;
+    return urlParams.get('token') || urlParams.get('portal') || null;
   });
 
   // Modals & Drawers
@@ -303,7 +304,7 @@ export default function App() {
             token={clientUploadToken}
             onExitPortal={() => {
               setClientUploadToken(null);
-              if (window.location.search.includes('token=')) {
+              if (window.location.search.includes('token=') || window.location.search.includes('portal=')) {
                 window.history.replaceState({}, document.title, window.location.pathname);
               }
             }}
@@ -341,93 +342,95 @@ export default function App() {
             onOpenChangePassword={() => setIsChangePasswordOpen(true)}
             onSignOut={handleSignOut}
           >
-            <Suspense fallback={<ViewSkeleton />}>
-              {activeTab === 'ceo_dashboard' && (
-                <CeoDashboardView
-                  key={`ceo-${syncVersion}`}
-                  onNavigateTab={navigateToTab}
-                  onOpenNewClient={() => setIsNewClientOpen(true)}
-                  onOpenTeamManagement={() => setIsTeamModalOpen(true)}
-                />
-              )}
+            <ErrorBoundary key={activeTab} onReset={refreshAllState}>
+              <Suspense fallback={<ViewSkeleton />}>
+                {activeTab === 'ceo_dashboard' && (
+                  <CeoDashboardView
+                    key={`ceo-${syncVersion}`}
+                    onNavigateTab={navigateToTab}
+                    onOpenNewClient={() => setIsNewClientOpen(true)}
+                    onOpenTeamManagement={() => setIsTeamModalOpen(true)}
+                  />
+                )}
 
-              {activeTab === 'crm_cases' && (
-                <CrmCasesView
-                  key={`crm-${syncVersion}`}
-                  onSelectCase={(c) => setSelectedCaseForDossier(c)}
-                  onOpenNewClient={() => setIsNewClientOpen(true)}
-                />
-              )}
+                {activeTab === 'crm_cases' && (
+                  <CrmCasesView
+                    syncVersion={syncVersion}
+                    onSelectCase={(c) => setSelectedCaseForDossier(c)}
+                    onOpenNewClient={() => setIsNewClientOpen(true)}
+                  />
+                )}
 
-              {activeTab === 'documents' && (
-                <DocumentHubView
-                  key={`docs-${syncVersion}`}
-                  onSelectCase={(c) => setSelectedCaseForDossier(c)}
-                  onOpenClientPortalSim={(tok) => setClientUploadToken(tok)}
-                />
-              )}
+                {activeTab === 'documents' && (
+                  <DocumentHubView
+                    syncVersion={syncVersion}
+                    onSelectCase={(c) => setSelectedCaseForDossier(c)}
+                    onOpenClientPortalSim={(tok) => setClientUploadToken(tok)}
+                  />
+                )}
 
-              {activeTab === 'tasks' && (
-                <TasksView key={`tasks-${syncVersion}`} />
-              )}
+                {activeTab === 'tasks' && (
+                  <TasksView syncVersion={syncVersion} />
+                )}
 
-              {activeTab === 'pipeline' && (
-                <ApplicationPipelineView
-                  key={`apps-${syncVersion}`}
-                  onOpenMatcher={() => navigateToTab('matcher')}
-                />
-              )}
+                {activeTab === 'pipeline' && (
+                  <ApplicationPipelineView
+                    syncVersion={syncVersion}
+                    onOpenMatcher={() => navigateToTab('matcher')}
+                  />
+                )}
 
-              {activeTab === 'grants' && (
-                <GrantCatalogueView
-                  key={`grants-${syncVersion}`}
-                  onAdoptOpportunity={() => navigateToTab('matcher')}
-                />
-              )}
+                {activeTab === 'grants' && (
+                  <GrantCatalogueView
+                    syncVersion={syncVersion}
+                    onAdoptOpportunity={() => navigateToTab('matcher')}
+                  />
+                )}
 
-              {activeTab === 'matcher' && (
-                <GrantMatcher
-                  key={`matcher-${syncVersion}`}
-                  onApplicationAdopted={() => navigateToTab('pipeline')}
-                />
-              )}
+                {activeTab === 'matcher' && (
+                  <GrantMatcher
+                    key={`matcher-${syncVersion}`}
+                    onApplicationAdopted={() => navigateToTab('pipeline')}
+                  />
+                )}
 
-              {activeTab === 'calculator' && (
-                <ReadinessCalculator
-                  clients={legacyClients}
-                  selectedClient={selectedClientForCalc}
-                  onSaveScores={handleSaveScores}
-                  onExportReport={handleExportReportForClient}
-                />
-              )}
-
-              {activeTab === 'finance' && (
-                <FinanceDeskView key={`finance-${syncVersion}`} />
-              )}
-
-              {activeTab === 'automation' && (
-                <AutomationControlView key={`auto-${syncVersion}`} />
-              )}
-
-              {activeTab === 'reports' && (
-                selectedClientForCalc ? (
-                  <PrintableReport
+                {activeTab === 'calculator' && (
+                  <ReadinessCalculator
                     clients={legacyClients}
                     selectedClient={selectedClientForCalc}
-                    onBack={() => setSelectedClientForCalc(null)}
+                    onSaveScores={handleSaveScores}
+                    onExportReport={handleExportReportForClient}
                   />
-                ) : (
-                  <OperationalReportsView key={`reports-${syncVersion}`} />
-                )
-              )}
+                )}
 
-              {activeTab === 'legacy_recovery' && (
-                <LegacyRecoveryView
-                  key={`legacy-${syncVersion}`}
-                  onReconciledCase={refreshAllState}
-                />
-              )}
-            </Suspense>
+                {activeTab === 'finance' && (
+                  <FinanceDeskView syncVersion={syncVersion} />
+                )}
+
+                {activeTab === 'automation' && (
+                  <AutomationControlView syncVersion={syncVersion} />
+                )}
+
+                {activeTab === 'reports' && (
+                  selectedClientForCalc ? (
+                    <PrintableReport
+                      clients={legacyClients}
+                      selectedClient={selectedClientForCalc}
+                      onBack={() => setSelectedClientForCalc(null)}
+                    />
+                  ) : (
+                    <OperationalReportsView key={`reports-${syncVersion}`} />
+                  )
+                )}
+
+                {activeTab === 'legacy_recovery' && (
+                  <LegacyRecoveryView
+                    key={`legacy-${syncVersion}`}
+                    onReconciledCase={refreshAllState}
+                  />
+                )}
+              </Suspense>
+            </ErrorBoundary>
           </AppShell>
 
           {/* Lazy-Loaded Modals & Slide-Over Drawers */}

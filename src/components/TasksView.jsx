@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, AlertTriangle, ShieldAlert, Plus, 
   User, Calendar, Filter, CheckSquare 
@@ -7,7 +7,7 @@ import { taskService } from '../services/taskService';
 import { authService, STAFF_USERS } from '../services/authService';
 import { toast } from './ToastProvider';
 
-export default function TasksView() {
+export default function TasksView({ syncVersion }) {
   const [tasks, setTasks] = useState(() => taskService.getTasks());
   const [activeFilter, setActiveFilter] = useState('all'); // 'all', 'my_tasks', 'due_today', 'overdue', 'escalations', 'waiting_client'
   const [search, setSearch] = useState('');
@@ -33,6 +33,10 @@ export default function TasksView() {
   const currentUser = authService.getCurrentUser();
   const today = new Date().toISOString().split('T')[0];
 
+  useEffect(() => {
+    setTasks(taskService.getTasks());
+  }, [syncVersion]);
+
   const refreshTasks = () => {
     setTasks(taskService.getTasks());
   };
@@ -41,10 +45,12 @@ export default function TasksView() {
 
   const filteredTasks = tasks.filter(t => {
     // Text search
-    const matchesSearch = 
-      t.title.toLowerCase().includes(search.toLowerCase()) ||
-      t.clientName.toLowerCase().includes(search.toLowerCase()) ||
-      t.taskNumber.toLowerCase().includes(search.toLowerCase());
+    const q = (search || '').toLowerCase();
+    const matchesSearch =
+      !q ||
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.clientName || '').toLowerCase().includes(q) ||
+      (t.taskNumber || '').toLowerCase().includes(q);
 
     if (!matchesSearch) return false;
 

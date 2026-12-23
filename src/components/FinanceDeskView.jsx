@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   DollarSign, CheckCircle2, AlertTriangle, Plus, Search, Printer, ShieldCheck, X, CreditCard, Settings2, MessageSquare, Mail, Copy 
 } from 'lucide-react';
@@ -9,11 +9,11 @@ import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 import KiaLogo from './ui/KiaLogo';
 
-export default function FinanceDeskView() {
+export default function FinanceDeskView({ syncVersion }) {
   const [invoices, setInvoices] = useState(() => financeService.getInvoices());
   const [payments, setPayments] = useState(() => financeService.getPayments());
   const [paymentSettings, setPaymentSettings] = useState(() => financeService.getPaymentSettings());
-  const [cases] = useState(() => crmService.getCases());
+  const [cases, setCases] = useState(() => crmService.getCases());
   const [activeTab, setActiveTab] = useState('invoices'); // 'invoices', 'payments', 'overview'
   const [search, setSearch] = useState('');
   
@@ -47,6 +47,13 @@ export default function FinanceDeskView() {
 
   const currentUser = authService.getCurrentUser();
   const canVerify = currentUser.role === 'finance_officer' || currentUser.role === 'ceo' || currentUser.role === 'admin';
+
+  useEffect(() => {
+    setInvoices(financeService.getInvoices());
+    setPayments(financeService.getPayments());
+    setPaymentSettings(financeService.getPaymentSettings());
+    setCases(crmService.getCases());
+  }, [syncVersion]);
 
   const refreshFinanceData = () => {
     setInvoices(financeService.getInvoices());
@@ -161,10 +168,11 @@ export default function FinanceDeskView() {
   };
 
   const filteredInvoices = invoices.filter(inv => {
-    const q = search.toLowerCase();
-    return inv.invoiceNumber.toLowerCase().includes(q) ||
-           inv.clientName.toLowerCase().includes(q) ||
-           inv.invoiceType.toLowerCase().includes(q);
+    const q = (search || '').toLowerCase();
+    return !q ||
+           (inv.invoiceNumber || '').toLowerCase().includes(q) ||
+           (inv.clientName || '').toLowerCase().includes(q) ||
+           (inv.invoiceType || '').toLowerCase().includes(q);
   });
 
   const pendingPayments = payments.filter(p => p.verificationStatus === 'pending_verification');

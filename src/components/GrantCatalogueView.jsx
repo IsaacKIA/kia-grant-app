@@ -12,9 +12,9 @@ import { sanitizeExternalUrl } from '../utils/urlSafety';
 import { buildMilestoneClientUpdate } from '../utils/clientComms';
 import { toast } from './ToastProvider';
 
-export default function GrantCatalogueView({ onAdoptOpportunity }) {
+export default function GrantCatalogueView({ syncVersion, onAdoptOpportunity }) {
   const [grants, setGrants] = useState(() => grantService.getGrants());
-  const [activeCases] = useState(() => crmService.getCases());
+  const [activeCases, setActiveCases] = useState(() => crmService.getCases());
   const [expandedRecGrantId, setExpandedRecGrantId] = useState(null);
   const [search, setSearch] = useState('');
   const [sectorFilter, setSectorFilter] = useState('All');
@@ -52,6 +52,11 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
   };
 
   useEffect(() => {
+    setGrants(grantService.getGrants());
+    setActiveCases(crmService.getCases());
+  }, [syncVersion]);
+
+  useEffect(() => {
     grantService.syncGrantsFromSupabase().then(synced => {
       if (Array.isArray(synced)) setGrants(synced);
     });
@@ -69,12 +74,14 @@ export default function GrantCatalogueView({ onAdoptOpportunity }) {
 
   const filteredGrants = grants
     .filter(g => {
-      const matchesSearch = 
-        g.title.toLowerCase().includes(search.toLowerCase()) ||
-        g.fundingOrganization.toLowerCase().includes(search.toLowerCase()) ||
-        g.description.toLowerCase().includes(search.toLowerCase());
+      const q = (search || '').toLowerCase();
+      const matchesSearch =
+        !q ||
+        (g.title || '').toLowerCase().includes(q) ||
+        (g.fundingOrganization || '').toLowerCase().includes(q) ||
+        (g.description || '').toLowerCase().includes(q);
       
-      const matchesSector = sectorFilter === 'All' || g.targetSectors.includes(sectorFilter);
+      const matchesSector = sectorFilter === 'All' || (Array.isArray(g.targetSectors) && g.targetSectors.includes(sectorFilter));
       const matchesStatus = statusFilter === 'All' || g.status === statusFilter;
 
       return matchesSearch && matchesSector && matchesStatus;
